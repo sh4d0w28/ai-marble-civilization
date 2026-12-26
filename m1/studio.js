@@ -75,12 +75,12 @@ export function finishPass(renderer,width,height,rich){
   const scene=new T.Scene()
   const lens=new T.OrthographicCamera(-1,1,1,-1,0,2)
   const shader=new T.ShaderMaterial({
-    uniforms:{image:{value:frame.texture},aspect:{value:width/height}},
+    uniforms:{daylight:{value:0},image:{value:frame.texture},aspect:{value:width/height}},
     vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`
       varying vec2 v;
       uniform sampler2D image;
-      uniform float aspect;
+      uniform float aspect,daylight;
       void main(){
         vec2 p=v-.5;
         // Tilt the plane of focus over the racers and let the distant mechanism soften.
@@ -98,6 +98,8 @@ export function finishPass(renderer,width,height,rich){
         }
         col=col/float(samples+1)+glow*.12/float(samples);
         }
+        // Window daylight shifts gradually between cool shade and honey.
+        col*=vec3(1.)+daylight*vec3(.165,.032,-.18);
         col*=.86-.91*dot(p,p);
         col=max(vec3(0.),col-.008);
         col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
@@ -108,7 +110,8 @@ export function finishPass(renderer,width,height,rich){
     `
   })
   scene.add(new T.Mesh(new T.PlaneGeometry(2,2),shader))
-  return {bg,frame,backdrop,show(){
+  return {bg,frame,backdrop,show(time=null){
+    shader.uniforms.daylight.value=time===null?0:Math.sin(time*Math.PI/180)
     renderer.setRenderTarget(null)
     renderer.render(scene,lens)
   }}

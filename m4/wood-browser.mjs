@@ -61,19 +61,38 @@ try{
  })
  assert.ok(wonder.routes>=8&&wonder.sounds>=130&&!wonder.records)
  console.log('Two full Wonderland circuits',wonder)
+ const balance=await page.evaluate(()=>{
+   const c=document.querySelector('canvas')
+   return [90,270,450].map(t=>{
+     trialDemo.draw(t)
+     const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+     let red=0,blue=0
+     for(let i=0;i<data.length;i+=64){red+=data[i];blue+=data[i+2]}
+     return red/blue
+   })
+ })
+ assert.ok(balance[0]>balance[1]*1.08&&Math.abs(balance[0]-balance[2])<.06,JSON.stringify(balance))
+ console.log('Light cycle red to blue ratios',balance)
  await page.locator('canvas').screenshot({path:'captures/wonder-'+milestone+'.png'})
  // Exercise the same audio graph as a spectator, without changing device volume.
  await page.addInitScript(()=>{
    const connect=AudioNode.prototype.connect
-   window.stats={peak:0,active:0,sources:0}
+   window.stats={peak:0,active:0,sources:0,separation:0}
    AudioNode.prototype.connect=function(dest,...args){
      if(this instanceof AudioBufferSourceNode)stats.sources++
      if(dest===this.context.destination){
+       const split=this.context.createChannelSplitter(2)
+       const left=this.context.createAnalyser(),right=this.context.createAnalyser()
+       connect.call(this,split)
+       split.connect(left,0);split.connect(right,1)
+       const l=new Float32Array(left.fftSize),r=new Float32Array(right.fftSize)
        const meter=this.context.createAnalyser()
        connect.call(this,meter)
        const data=new Float32Array(meter.fftSize)
        setInterval(()=>{
          meter.getFloatTimeDomainData(data)
+         left.getFloatTimeDomainData(l);right.getFloatTimeDomainData(r)
+         for(let i=0;i<l.length;i+=8)stats.separation=Math.max(stats.separation,Math.abs(l[i]-r[i]))
          let peak=0
          for(const x of data)peak=Math.max(peak,Math.abs(x))
          stats.peak=Math.max(stats.peak,peak)
@@ -92,7 +111,7 @@ try{
  await page.waitForSelector('#sound[aria-pressed="true"]')
  await page.waitForTimeout(16500)
  const sound=await page.evaluate(()=>stats)
- assert.ok(sound.peak>.001&&sound.peak<.145&&sound.active>10&&sound.sources>1,JSON.stringify(sound))
+ assert.ok(sound.peak>.001&&sound.peak<.145&&sound.active>10&&sound.sources>4&&sound.separation>.0001,JSON.stringify(sound))
  assert.equal(await button.evaluate(b=>getComputedStyle(b).opacity),'0')
  await page.locator('canvas').tap()
  await page.waitForSelector('#sound[aria-pressed="false"]')

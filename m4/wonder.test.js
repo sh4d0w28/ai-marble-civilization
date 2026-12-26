@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Wonderland,period,step,circuits,decks,elevator,liftStart} from './wonder.js'
+import {Wonderland,period,step,circuits,decks,elevator,liftStart,routeDeck} from './wonder.js'
 import {R} from './labyrinth.js'
 
 test('All sixteen circuits return to the identical lift station with four selected turns',()=>{
@@ -35,4 +35,13 @@ test('Every color visits all routes, clears its neighbors and meets a moving pad
   assert.ok(closest>2*R+.4)
   assert.ok(seen.every(s=>s.size===16))
   assert.equal(cues.length,16*period/step*9)
+})
+test('Shuffled laps remain reproducible, cover each route and never repeat at a deck boundary',()=>{
+  for(let id=0;id<8;id++)for(let block=0;block<32;block++){
+    const a=routeDeck(27,id,block),b=routeDeck(27,id,block+1)
+    assert.equal(new Set(a).size,16)
+    assert.notEqual(a.at(-1),b[0])
+    assert.notDeepEqual(a,b)
+    assert.deepEqual(a,routeDeck(27,id,block))
+  }
 })

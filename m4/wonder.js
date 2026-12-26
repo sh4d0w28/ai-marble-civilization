@@ -1,6 +1,7 @@
 // Each branch is driven by a 29-second escapement. A color passes the
 // same cup on the inclined elevator every eighth release.
 import * as T from 'three'
+import {dice} from './feeder.js'
 import {rail,R,mouth,heightAt,sample} from './labyrinth.js'
 const V=(x,y,z)=>new T.Vector3(x,y,z)
 export const period=160, liftStart=128, step=period/8
@@ -67,10 +68,27 @@ function trace(mask){
 }
 let routes
 export function circuits(){return routes??=Array.from({length:16},(_,i)=>trace(i))}
+// Seeded decks vary independently by marble and by 16-lap block.
+// Consecutive blocks also avoid a repeat at their shared boundary.
+export function routeDeck(seed,id,block){
+  const rand=dice((seed^Math.imul(id+1,0x7f4a7c15)^Math.imul(block+1,0x41c64e6d))>>>0)
+  const order=Array.from({length:16},(_,i)=>i)
+  for(let i=15;i>0;i--){
+    const j=Math.floor(rand()*(i+1))
+    ;[order[i],order[j]]=[order[j],order[i]]
+  }
+  // Disjoint parity for first and last, with each color alternating roles.
+  const even=(id+seed)&1
+  const first=order.findIndex(v=>(v&1)===even)
+  ;[order[0],order[first]]=[order[first],order[0]]
+  const last=order.findIndex(v=>(v&1)!==even)
+  ;[order[15],order[last]]=[order[last],order[15]]
+  return order
+}
 export class Wonderland{
   constructor(seed,sound){
     this.sound=sound
-    this.phase=seed&15
+    this.seed=seed
     this.time=-1
     this.fade=0
     this.round=1
@@ -89,7 +107,12 @@ export class Wonderland{
     for(const a of this.heat.balls){
       const lap=Math.floor((time+a.id*step)/period),start=lap*period-a.id*step
       a.age=time-start
-      a.mask=(this.phase+5*a.id+lap)&15
+      const block=Math.floor(lap/16)
+      if(a.block!==block){
+        a.block=block
+        a.order=routeDeck(this.seed,a.id,block)
+      }
+      a.mask=a.order[lap%16]
       const route=circuits()[a.mask]
       sample(route,a.age,a)
       for(let i=0;i<4;i++){
@@ -98,7 +121,7 @@ export class Wonderland{
       }
       if(this.time>=0)for(const e of route.cues){
         const t=start+e.t
-        if(t>this.time&&t<=time)this.sound({t,id:a.id,kind:'wood',dv:e.dv})
+        if(t>this.time&&t<=time)this.sound({t,id:a.id,kind:'wood',dv:e.dv,x:a.p.x})
       }
     }
     this.time=time

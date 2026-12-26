@@ -4,6 +4,10 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
+## M4.6 · Meditative stream
+
+The wooden feeds shift gently from warm to cool daylight. With sound enabled, rolling follows the marbles across the stereo field under a soft air sound. Wonderland shuffles each color’s 16 routes before repeating. The browser has the full stereo mix. The optional offline wood recorder uses a simplified mono mix.
+
 ## M4.5 · Materials and light
 
 All wooden views share new maple grain, softer shadows, window light and refractive glass. The stationary camera lets the viewer compute contact shading once per set. Use `?wood=wonder&manual&seed=17` and `trialDemo.draw(6)` for a repeatable comparison.

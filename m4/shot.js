@@ -154,7 +154,7 @@ async function render(){
     if(wood){
       const sound=e=>{
         if(manual)audio.push(e)
-        else if(e.t>=now-.1)hit(e.kind,e.id,e.dv,false,.52)
+        else if(e.t>=now-.1)hit(e.kind,e.id,e.dv,false,.52,e.x??show?.heat.balls.find(a=>a.id===e.id)?.p.x)
       }
       show=wonder?new Wonderland(base,sound):maze?new Labyrinth(base,sound):new Garden(base,params.get('wood')==='maple'?1:0,sound)
       angle=''
@@ -178,7 +178,7 @@ async function render(){
       show.advance(seconds)
       if(wood&&show.round!==lastRound)previous.getContext('2d').drawImage(canvas,0,0)
       state=show.frame
-      if(wood&&!manual)rolling(show.speed)
+      if(wood&&!manual)rolling(show.speed,state.heat.balls,seconds)
     }
     if(state.replay)state.heat.course=byId(state.replay.course)
     activate(state.heat.course,state.replay?(state.replay.radius??RADIUS):radiusFor(state.heat.course))
@@ -195,7 +195,7 @@ async function render(){
     active.roll(state.heat)
     renderer.setRenderTarget(post.frame)
     renderer.render(live,camera)
-    post.show()
+    post.show(wood?seconds:null)
     out.drawImage(renderer.domElement,0,0)
     if(state.frozen){
       const p=state.heat.balls[0].p.clone().project(camera)

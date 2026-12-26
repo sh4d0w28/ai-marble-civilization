@@ -18,7 +18,7 @@
 | M4.3 · The Long Way | A continuous three-tier run with eight routes | Full routing cycle, vertical video and touch playback | Engineering passed · published |
 | M4.4 · Wooden Wonderland | Four decks and a visible return lift | Sixteen-route traversal, switch and lift clearance | Engineering passed · published |
 | M4.5 · Materials and light | Natural grain, glass and softer shadows | Matched portrait views and render checks | Engineering passed · published |
-| M4.6 · Meditative stream | Stereo movement, ambient sound, daylight and route variety | Audio, light cycle and route tests | Planned |
+| M4.6 · Meditative stream | Stereo movement, ambient sound, daylight and route variety | Audio, light cycle and route tests | Engineering passed · published |
 | M5 · Living city | Each championship leaves a visible mark | City time-lapse and save recovery test | Planned |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Planned |
@@ -148,6 +148,10 @@ Four paired routes reconnect through spiral bowls. A marble leaves every 20 seco
 ## M4.5 · Materials and light
 
 The wooden streams use a continuous maple grain with darker growth rings, rays and small pores. Each fixed view bakes contact shading from depth and adds a diffuse window pattern. The rolling glass shader computes both refractions at an index of 1.51 and samples the background in screen space. Compare the same manual seed and time on either build, including the bend and paddle lift. The technique approximates transmitted light and does not ray trace the room.
+
+## M4.6 · Meditative stream
+
+The wooden feeds use two filtered rolling channels, soft air layers and stereo taps. A six-minute lighting cycle shifts the color balance. Wonderland shuffles 16 paths per color and avoids repeating a path across shuffles. Compare the 90, 270 and 450 second frames and measure stereo separation before mute.
 
 ## M5 · Give race results a lasting consequence
 

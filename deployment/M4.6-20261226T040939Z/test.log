@@ -1,0 +1,49 @@
+
+> marble-civilization@0.1.0 test
+> node --test
+
+✔ ranks by finish order and restores a completed heat (1.118042ms)
+✔ breaks tied scores by season wins and lifetime best (0.127958ms)
+✔ returns final standings and starts a new season with the previous champion and lifetime records (1.289125ms)
+✔ recovers from malformed saves and denied storage (0.758959ms)
+✔ invalid or unfinished results do not mutate the league (0.319584ms)
+✔ track coordinates and banks agree with the race positions on both sides of the drop (9.580042ms)
+✔ gate hold, sphere contacts, airborne descent, containment and eight unique finishes (2344.292084ms)
+✔ replay uses the same physical crossing times across different color orders (2142.141917ms)
+✔ each entrant starts three times in each row and three times across the two highest-win slots (58.807ms)
+✔ legacy scores and bests survive a void, retry, settlement and reload (2631.710083ms)
+✔ all recorded rescue cases and closest finish reproduce the sweep (5988.895208ms)
+✔ twelve rounds score exactly once, crown one champion and load the next grid (22728.967166ms)
+✔ a close margin produces one silent replay with the recorded winner and a bounded pose buffer (3196.780458ms)
+✔ identical cuts, sound events and order at different output rates, with no replay for a clear win (2787.240292ms)
+✔ champion highlight survives reload and replay playback cannot advance the league (22203.981208ms)
+✔ glass, wood and metal have distinct repeatable impact samples (18.580333ms)
+✔ Each combination passes three switches and three bowls in a continuous descent (9.089292ms)
+✔ The wheel repeats every 120 releases without losing a color, doubling a cue or overlapping marbles (163.611625ms)
+✔ Each diverter faces its chosen side while a marble rolls across it (0.680833ms)
+✔ all eight physical cups meet the port at their indexed release time (17.60575ms)
+✔ three seasons rotate, save the correct bests, and spread the release advantage (29640.632542ms)
+✔ v2 storage stays intact with history, points and old bests separate from new tracks (2624.015417ms)
+✔ close finishes replay both chutes on the original surface and preserve the save (950.9545ms)
+✔ raised rotor guard contains all seven former escapes (6429.980541ms)
+✔ course sizing, moving bumper positions, glass impulse audio and stalled starts (4207.887459ms)
+✔ M4 standings resume and the old course times survive a new result (899.884084ms)
+✔ Crystal marble returning through the other chute stays in the race (495.516417ms)
+✔ All sixteen circuits return to the identical lift station with four selected turns (157.967333ms)
+✔ Every color visits all routes, clears its neighbors and meets a moving paddle (425.18425ms)
+✔ Shuffled laps remain reproducible, cover each route and never repeat at a deck boundary (3.457084ms)
+✔ quiet glass remains responsive, with a soft onset and bounded peaks (108.232542ms)
+✔ wood uses open channels without moving posts and both branches meet at the merge (32.733042ms)
+✔ garden repeats, falls quiet after the well and never emits a competitive cue (3458.411ms)
+✔ races start in a shuffled row and replay across different frame rates (271.734708ms)
+✔ finish uses the center crossing time and the result stays fixed as balls exit (30.355958ms)
+✔ a marble perfectly balanced on a peg is released without teleporting (108.378459ms)
+✔ seed sweep checks containment, completion, pacing, and winner variety (3757.342875ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45793.009834
