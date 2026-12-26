@@ -4,6 +4,10 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
+## M5 · Marble Harbor
+
+[Watch the league](https://stat.edushm.com/marble-civilization/) to build a city on this device. [Open your harbor](https://stat.edushm.com/marble-civilization/?city) in the same browser to watch it grow, or [preview 100 simulated seasons](https://stat.edushm.com/marble-civilization/?city=study) without touching your save. Each racer builds a district. The champion lights the central tower and adds a colored beacon after every season. See [city rules and recovery](m5/README.md).
+
 ## M4.6 · Meditative stream
 
 The wooden feeds shift gently from warm to cool daylight. With sound enabled, rolling follows the marbles across the stereo field under a soft air sound. Wonderland shuffles each color’s 16 routes before repeating. The browser has the full stereo mix. The optional offline wood recorder uses a simplified mono mix.

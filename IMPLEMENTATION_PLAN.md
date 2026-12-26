@@ -19,7 +19,7 @@
 | M4.4 · Wooden Wonderland | Four decks and a visible return lift | Sixteen-route traversal, switch and lift clearance | Engineering passed · published |
 | M4.5 · Materials and light | Natural grain, glass and softer shadows | Matched portrait views and render checks | Engineering passed · published |
 | M4.6 · Meditative stream | Stereo movement, ambient sound, daylight and route variety | Audio, light cycle and route tests | Engineering passed · published |
-| M5 · Living city | Each championship leaves a visible mark | City time-lapse and save recovery test | Planned |
+| M5 · Living city | Each championship leaves a visible mark | City time-lapse and save recovery test | Engineering passed · published |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Planned |
 
@@ -164,9 +164,11 @@ The wooden feeds use two filtered rolling channels, soft air layers and stereo t
 
 **Acceptance**
 
-- [ ] A 100-season accelerated run creates exactly 100 champion landmarks. A time-lapse shows the same city developing across seasons.
-- [ ] Restart before and after a finish, replay and season rollover. Each completed heat pays out once, including after restoring a backup.
-- [ ] Race outcomes for the same starting conditions are unchanged by city growth. The portrait view remains legible after 100 seasons.
+- [x] A 100-season accelerated run creates exactly 100 champion landmarks. A time-lapse shows the same city developing across seasons.
+- [x] Restart before and after a finish, replay and season rollover. Each completed heat pays out once, including after restoring a backup.
+- [x] Race outcomes for the same starting conditions are unchanged by city growth. The portrait view remains legible after 100 seasons.
+
+**Measured results** — [Marble Harbor](m5/README.md) earned 46,800 construction points and 100 landmarks across 1,200 synthetic heats. A separate 12-heat race simulation produced identical logs with and without the city. Chrome recovered a corrupt primary save, preserved the seed and finished the next heat with 78 total build points. The 25-second study export has 750 frames at 1080 × 1920. Older league saves can only supply construction history for retained results.
 
 ## M6 · Run unattended on the intended host
 

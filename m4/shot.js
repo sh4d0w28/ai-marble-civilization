@@ -8,6 +8,8 @@ import {labyrinthStage} from './labyrinth-stage.js'
 import {Wonderland} from './wonder.js'
 import {wonderStage} from './wonder-stage.js'
 import {bakeContact} from './finish.js'
+import {settlement,study,savedCity,CityStore,claimLeague} from '../m5/city.js'
+import {panorama} from '../m5/harbor.js'
 import {Garden} from './garden.js'
 import {gardenStage} from './garden-stage.js'
 import {rolling,hit,toggle as toggleSound} from './audio.js'
@@ -52,7 +54,8 @@ const manual=params.has('manual')
 const rich=params.get('quality')==='rich'
 const demo=params.has('demo')||params.has('course')
 const offset=params.has('course')?courses.indexOf(byId(params.get('course'))):1
-const archive=!wood&&params.has('highlights')
+const cityView=!wood&&params.has('city')
+const archive=!cityView&&!wood&&params.has('highlights')
 const seed=manual?Number(params.get("seed")||1):demo?[33,30,14][offset]:crypto.getRandomValues(new Uint32Array(1))[0]
 let storage=null
 if(!manual&&!demo&&!wood)try{storage=localStorage}catch{}
@@ -63,12 +66,35 @@ async function render(){
     document.body.dataset.ready='empty'
     return
   }
-  await init()
+  const writer=!!(storage&&!archive&&!cityView&&await claimLeague())
+  if(!wood)document.body.dataset.writer=String(writer)
+  if(!cityView)await init()
   const out=canvas.getContext('2d',{alpha:false})
-  const renderer=new T.WebGLRenderer({antialias:false,alpha:false})
   const width=Math.min(canvas.clientWidth<500?720:1080,Math.max(540,Math.ceil(canvas.clientWidth*devicePixelRatio/9)*9))
   const height=width*16/9
   canvas.width=width;canvas.height=height
+  if(cityView){
+    document.title='Marble Harbor • Marble Civilization'
+    canvas.setAttribute('aria-label','Marble Harbor district construction and landmarks')
+    await Promise.all([document.fonts.load('650 28px "Oswald Variable"'),document.fonts.load('500 21px "IBM Plex Mono"')])
+    const examples=params.get('city')==='study'?study():null
+    let current=examples?.[0]??savedCity(storage)?.city??settlement(seed)
+    if(!examples)window.addEventListener('storage',()=>{current=savedCity(storage)?.city??settlement(seed)})
+    function renderCity(t){
+      if(examples)current=examples[Math.floor(t*4)%examples.length]
+      panorama(out,current,t,{study:!!examples,focus:examples?current.landmarks.at(-1)?.champion:null})
+    }
+    renderCity(0)
+    if(manual)window.trialDemo={draw:renderCity,status:()=>current}
+    else{
+      const start=performance.now()
+      const tick=t=>{renderCity(Math.max(0,t-start)/1000);requestAnimationFrame(tick)}
+      requestAnimationFrame(tick)
+    }
+    document.body.dataset.ready='true'
+    return
+  }
+  const renderer=new T.WebGLRenderer({antialias:false,alpha:false})
   const previous=wood?document.createElement('canvas'):null
   if(previous){previous.width=width;previous.height=height}
   renderer.setSize(width,height,false)
@@ -146,7 +172,7 @@ async function render(){
     angle=''
   }
   const records=[],audio=[],cuts=[]
-  let show,angle='',state,now=0
+  let cityStore,show,angle='',state,now=0
   function restart(base){
     show?.free()
     records.length=audio.length=cuts.length=0
@@ -160,7 +186,8 @@ async function render(){
       angle=''
       return
     }
-    show=new Broadcast({seed:base,tour:tour(offset),makeDirector:director,storage:archive?null:storage,mode:params.get('shot'),
+    cityStore=new CityStore(archive?null:storage,base,writer)
+    show=new Broadcast({seed:base,tour:tour(offset),makeDirector:director,storage:archive?null:cityStore,mode:params.get('shot'),
       report:r=>{if(manual)records.push(r)},
       sound:e=>{
         if(manual)audio.push(e)
@@ -206,12 +233,20 @@ async function render(){
       out.drawImage(previous,0,0)
       out.globalAlpha=1
     }
-    if(!wood&&params.get('hud')!=='0')graphics(out,state,angle)
+    if(!wood&&params.get('hud')!=='0'){
+      graphics(out,state,angle)
+      if(state.result&&!state.heat.voided&&state.liftTime>1&&state.liftTime<6.45){
+        const age=state.liftTime-1,champion=state.result.champion
+        const focus=champion??state.heat.order()[0].id
+        const alpha=Math.min(1,age/.36,(6.45-state.liftTime)/.36)
+        panorama(out,cityStore.city,seconds,{compact:champion===null,alpha,focus,age})
+      }
+    }
   }
   await Promise.all([document.fonts.load('650 28px "Oswald Variable"'),document.fonts.load('500 21px "IBM Plex Mono"')])
   draw(0)
   if(manual)window.trialDemo={
-    draw,rich,records,audio,cuts,restart,
+    draw,rich,records,audio,cuts,restart,city:()=>cityStore?.city,
     status:()=>wood?{angle,course:course.id,round:show.round,stages:stages.size,finishers:show.heat.balls.filter(b=>b.finish!==null).length,
       masks:wonder?show.heat.balls.map(a=>a.mask):undefined,visible:show.heat.balls.filter(a=>!a.hidden).length,voided:show.heat.voided,speed:show.speed,fade:show.fade}:({angle,course:course.id,version:course.version,stages:stages.size,visible:[...stages.values()].filter(a=>a.fixed.visible&&a.moving.visible).length,bests:show.state.bests,reset:state.reset,round:state.round,heat:show.state.heat.id,
       replay:state.replay?.places.slice(0,2).map(p=>p.id),gap:state.replay?.gap,

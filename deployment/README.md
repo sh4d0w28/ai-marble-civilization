@@ -12,6 +12,7 @@ node m4/maze-check.mjs
 npm test
 node m3/verify.mjs --tour
 node m4/storage.mjs
+node m5/verify.mjs
 node m4/wood-browser.mjs
 node m4/wood-record.mjs --wonder
 node m4/compare.mjs
@@ -19,7 +20,7 @@ node m3/record.mjs --tour
 node m3/validate.mjs --tour
 ```
 
-The three league simulations reuse M4.1 reports and the two garden courses reuse M4.2 reports while their physics source hashes match. Review [course results and clips](../m4/M4.3.md). After engineering checks pass, use a fresh UTC release ID. The previous static game directory remains available for rollback.
+The three league simulations reuse M4.1 reports and the two garden courses reuse M4.2 reports while their physics source hashes match. Review [the city checks](../m5/README.md) and [course results](../m4/M4.3.md). After engineering checks pass, use a fresh UTC release ID. The previous static game directory remains available for rollback.
 
 ```sh
 version=$(node -p 'require("./m4/version.mjs").milestone')
@@ -30,6 +31,7 @@ node m1/check-release.mjs "$id"
 node m3/verify.mjs --tour https://stat.edushm.com/marble-civilization/
 node m4/storage.mjs https://stat.edushm.com/marble-civilization/
 node m4/wood-browser.mjs https://stat.edushm.com/marble-civilization/
+node m5/verify.mjs https://stat.edushm.com/marble-civilization/
 ```
 
 ## Build and verify M3
