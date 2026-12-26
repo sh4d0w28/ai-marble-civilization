@@ -1,3 +1,4 @@
+import {results} from './version.mjs'
 import {journeys,Labyrinth,cam,levels,interval,R} from './labyrinth.js'
 import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
@@ -36,4 +37,4 @@ assert.ok(closest>2*R)
 assert.ok(stats.every(s=>s.duration>60&&s.duration<8*interval&&s.step<.15))
 assert.ok(seen.every(s=>s.size===8))
 const hash=createHash('sha256').update(readFileSync('m4/labyrinth.js')).digest('hex')
-await writeFile('m4/results/4.3/cycle.json',JSON.stringify({hash,closest,duration,stats,colors:seen.map(s=>s.size)},null,2))
+await writeFile(results+'cycle.json',JSON.stringify({hash,closest,duration,stats,colors:seen.map(s=>s.size)},null,2))

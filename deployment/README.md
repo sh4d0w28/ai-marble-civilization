@@ -2,7 +2,7 @@
 
 Publish each milestone that passes its engineering checks to [stat.edushm.com/marble-civilization/](https://stat.edushm.com/marble-civilization/). The viewer study can run after deployment. Keep the original local game available. The deployment is separate from YouTube publishing.
 
-## Build and verify M4.3
+## Build and verify the current tour
 
 Use Node 24, Chrome with hardware AVC support, FFmpeg and FFprobe. Run `npm ci` and keep `npm start` running. Use a second terminal at the game root.
 
@@ -13,7 +13,7 @@ npm test
 node m3/verify.mjs --tour
 node m4/storage.mjs
 node m4/wood-browser.mjs
-node m4/wood-record.mjs --maze
+node m4/wood-record.mjs --wonder
 node m4/compare.mjs
 node m3/record.mjs --tour
 node m3/validate.mjs --tour
@@ -22,7 +22,8 @@ node m3/validate.mjs --tour
 The three league simulations reuse M4.1 reports and the two garden courses reuse M4.2 reports while their physics source hashes match. Review [course results and clips](../m4/M4.3.md). After engineering checks pass, use a fresh UTC release ID. The previous static game directory remains available for rollback.
 
 ```sh
-id="M4.3-$(date -u +%Y%m%dT%H%M%SZ)"
+version=$(node -p 'require("./m4/version.mjs").milestone')
+id="$version-$(date -u +%Y%m%dT%H%M%SZ)"
 node m4/release.mjs "$id"
 bash m1/publish.sh "$id"
 node m1/check-release.mjs "$id"

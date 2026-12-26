@@ -1,3 +1,4 @@
+import {milestone,version,results} from '../m4/version.mjs'
 // Stage a strict allowlist. Only the published viewer, its two referenced assets,
 // attribution and the viewer test go to the static host.
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -6,13 +7,13 @@ import assert from 'node:assert/strict'
 import {physicsHash} from './sources.mjs'
 const name='marble-civilization'
 const release=process.argv[2]
-if(!/^M4\.3-\d{8}T\d{6}Z$/.test(release))throw Error('Use a UTC release ID such as M4.3-20261225T053000Z')
+if(!release?.startsWith(milestone+'-')||!/^M[0-9]+(?:\.[0-9]+)?-\d{8}T\d{6}Z$/.test(release))throw Error('Use a UTC release ID such as '+milestone+'-20261225T053000Z')
 const dir='deployment/'+release
 const manifest=[]
 const root='captures/tour/'
 const html=await readFile(root+'index.html','utf8')
-const portable=await readFile('captures/Foundry-M4.3.html','utf8')
-assert.ok(html.includes('name="version" content="4.3"'))
+const portable=await readFile('captures/Foundry-'+milestone+'.html','utf8')
+assert.ok(html.includes('name="version" content="'+version+'"'))
 const names=['crystal','observatory','foundry']
 for(const course of [...names,'willow','maple']){
   const folder=names.includes(course)?'4.1':'4.2'
@@ -23,19 +24,19 @@ for(const course of [...names,'willow','maple']){
   assert.ok(sweep.last[.5]>=18&&sweep.last[.5]<=35&&sweep.last[1]<=60)
   assert.ok(sweep.laneWins.every(n=>n>=200&&n<=300))
 }
-const cycle=JSON.parse(await readFile('m4/results/4.3/cycle.json','utf8'))
+const cycle=JSON.parse(await readFile(results+'cycle.json','utf8'))
 assert.equal(cycle.hash,createHash('sha256').update(await readFile('m4/labyrinth.js')).digest('hex'))
 assert.equal(cycle.stats.length,8)
 assert.ok(cycle.closest>.688&&cycle.colors.length===8&&cycle.colors.every(n=>n===8))
 assert.ok(cycle.stats.every(s=>s.duration>60&&s.duration<84.8))
-const season=JSON.parse(await readFile('m4/results/4.3/season.json','utf8'))
+const season=JSON.parse(await readFile(results+'season.json','utf8'))
 assert.equal(season.buildHash,createHash('sha256').update(portable).digest('hex'),'record this build first')
 assert.equal(season.decoded,season.submitted)
 assert.equal(season.records.length,12)
 assert.ok(season.records.every((r,i)=>r.status==='scored'&&r.points===39*(i+1)))
 assert.ok(season.records[11].champion!==null)
 assert.ok(season.records.every((r,i)=>r.version===names[i%3]+'-4.1'))
-const sync=JSON.parse(await readFile('m4/results/4.3/sync.json','utf8'))
+const sync=JSON.parse(await readFile(results+'sync.json','utf8'))
 assert.equal(season.audit.length,96)
 assert.equal(season.buildHash,sync.buildHash)
 assert.equal(sync.tests.length,12)

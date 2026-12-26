@@ -5,6 +5,8 @@ import {init,RADIUS} from '../m2/motion.js'
 import {graphics} from './title.js'
 import {Labyrinth,R as mazeRadius} from './labyrinth.js'
 import {labyrinthStage} from './labyrinth-stage.js'
+import {Wonderland} from './wonder.js'
+import {wonderStage} from './wonder-stage.js'
 import {Garden} from './garden.js'
 import {gardenStage} from './garden-stage.js'
 import {rolling,hit,toggle as toggleSound} from './audio.js'
@@ -23,7 +25,8 @@ const canvas=document.querySelector('canvas')
 const scene=new T.Scene()
 const wood=params.has('wood')
 const maze=wood&&params.get('wood')==='maze'
-const camera=maze?new T.OrthographicCamera(-9.22,9.22,16.3911,-16.3911,.1,100):wood?new T.OrthographicCamera(-7.9875,7.9875,14.2,-14.2,.1,85):new T.PerspectiveCamera(60,9/16,.25,80)
+const wonder=wood&&params.get('wood')==='wonder'
+const camera=wonder?new T.OrthographicCamera(-13.28,13.28,23.609, -23.609,.1,135):maze?new T.OrthographicCamera(-9.22,9.22,16.3911,-16.3911,.1,100):wood?new T.OrthographicCamera(-7.9875,7.9875,14.2,-14.2,.1,85):new T.PerspectiveCamera(60,9/16,.25,80)
 if(wood){
   document.title='Woodland • Marble Civilization'
   canvas.setAttribute('aria-label','Marbles rolling through a wooden garden')
@@ -35,6 +38,12 @@ if(wood){
     camera.lookAt(0,6.1,.12)
     document.title='The Long Way • Marble Civilization'
     canvas.setAttribute('aria-label','Marbles winding through a three-level maple maze')
+  }
+  if(wonder){
+    camera.position.set(3.7,63,27)
+    camera.lookAt(0,9,1.52)
+    document.title='Wooden Wonderland • Marble Civilization'
+    canvas.setAttribute('aria-label','Four maple switchbacks and an endless bucket lift')
   }
   camera.updateMatrixWorld()
 }
@@ -95,6 +104,11 @@ async function render(){
       sun.color.set(0xfff7eb)
       sun.shadow.camera.far=64
     }
+    if(wonder){
+      sun.position.set(-14,40,16)
+      sun.color.set(0xfff6e3)
+      Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:88})
+    }
     sun.shadow.camera.updateProjectionMatrix()
     sun.shadow.radius=4
     scene.fog=null
@@ -113,7 +127,7 @@ async function render(){
   live.add(post.backdrop,movingSun,fill.clone())
   let active,course
   function activate(next,radius){
-    if(maze)radius=mazeRadius
+    if(maze||wonder)radius=mazeRadius
     const key=next.id+'/'+radius
     if(active&&active===stages.get(key))return
     if(active)active.fixed.visible=active.moving.visible=false
@@ -121,7 +135,7 @@ async function render(){
     if(!stages.has(key)){
       const fixed=new T.Group(),moving=new T.Group()
       scene.add(fixed);live.add(moving)
-      const mech=(maze?labyrinthStage:wood?gardenStage:stage)(course,fixed,moving)
+      const mech=(wonder?wonderStage:maze?labyrinthStage:wood?gardenStage:stage)(course,fixed,moving)
       const roll=marbles(moving,env,post.bg.texture,new T.Vector2(width,height),rich,radius,mech.transfer,course)
       stages.set(key,{fixed,moving,mech,roll})
     }
@@ -140,7 +154,7 @@ async function render(){
         if(manual)audio.push(e)
         else if(e.t>=now-.1)hit(e.kind,e.id,e.dv,false,.52)
       }
-      show=maze?new Labyrinth(base,sound):new Garden(base,params.get('wood')==='maple'?1:0,sound)
+      show=wonder?new Wonderland(base,sound):maze?new Labyrinth(base,sound):new Garden(base,params.get('wood')==='maple'?1:0,sound)
       angle=''
       return
     }
@@ -196,7 +210,7 @@ async function render(){
   if(manual)window.trialDemo={
     draw,rich,records,audio,cuts,restart,
     status:()=>wood?{angle,course:course.id,round:show.round,stages:stages.size,finishers:show.heat.balls.filter(b=>b.finish!==null).length,
-      visible:show.heat.balls.filter(a=>!a.hidden).length,voided:show.heat.voided,speed:show.speed,fade:show.fade}:({angle,course:course.id,version:course.version,stages:stages.size,visible:[...stages.values()].filter(a=>a.fixed.visible&&a.moving.visible).length,bests:show.state.bests,reset:state.reset,round:state.round,heat:show.state.heat.id,
+      masks:wonder?show.heat.balls.map(a=>a.mask):undefined,visible:show.heat.balls.filter(a=>!a.hidden).length,voided:show.heat.voided,speed:show.speed,fade:show.fade}:({angle,course:course.id,version:course.version,stages:stages.size,visible:[...stages.values()].filter(a=>a.fixed.visible&&a.moving.visible).length,bests:show.state.bests,reset:state.reset,round:state.round,heat:show.state.heat.id,
       replay:state.replay?.places.slice(0,2).map(p=>p.id),gap:state.replay?.gap,
       answer:state.result?.champion??state.heat.order()[0].id,
       names:RACERS.map(r=>r.name),points:show.state.log.at(-1)?.points}),

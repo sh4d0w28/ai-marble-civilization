@@ -16,6 +16,9 @@
 | M4.1 · Rolling and collisions | Passing room, rigid-body physics and audible impacts | Matched races, course reports, replay and sound checks | Engineering passed · published |
 | M4.2 · Woodland | Two quiet wooden paths on a dedicated stream link | Wooden path tests, portrait recording and browser audio | Engineering passed · published |
 | M4.3 · The Long Way | A continuous three-tier run with eight routes | Full routing cycle, vertical video and touch playback | Engineering passed · published |
+| M4.4 · Wooden Wonderland | Four decks and a visible return lift | Sixteen-route traversal, switch and lift clearance | Engineering passed · staged |
+| M4.5 · Materials and light | Natural grain, glass and softer shadows | Matched portrait views and render checks | Planned |
+| M4.6 · Meditative stream | Stereo movement, ambient sound, daylight and route variety | Audio, light cycle and route tests | Planned |
 | M5 · Living city | Each championship leaves a visible mark | City time-lapse and save recovery test | Planned |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Planned |
@@ -133,6 +136,14 @@ See [M4.1 measurements](m4/M4.1.md).
 3. Check 2,000 starts per wooden route, repeated transitions, browser audio, mute and league storage isolation. Verify the league recording after the sound changes.
 
 See [Woodland verification](m4/M4.2.md).
+
+## M4.3 · The Long Way
+
+Three branching levels form eight combinations. [The timing report](m4/M4.3.md) covers a full cycle of the timed wooden run.
+
+## M4.4 · Wooden Wonderland
+
+Four paired routes reconnect through spiral bowls. A marble leaves every 20 seconds, crosses four levels in 128 seconds including the two connecting runs, then rides a paddle to the top in 32 seconds. Tests follow every color through all 16 paths and check paddle alignment and sphere clearance. The lift uses the same clock as the path sampler.
 
 ## M5 · Give race results a lasting consequence
 

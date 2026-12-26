@@ -1,7 +1,8 @@
+import {milestone} from '../m4/version.mjs'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
-const base=process.argv[2]||pathToFileURL('captures/Foundry-M4.3.html').href
+const base=process.argv[2]||pathToFileURL('captures/Foundry-'+milestone+'.html').href
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']})
 try{
  const page=await browser.newPage({viewport:{width:405,height:820},hasTouch:true})
@@ -45,6 +46,22 @@ try{
  })
  assert.ok(maze.sounds>65&&!maze.records)
  console.log('171 seconds of continuous maze',maze)
+ await page.goto(base+'?wood=wonder&manual&seed=17')
+ await page.waitForSelector('body[data-ready=true]',{timeout:30000})
+ const wonder=await page.evaluate(()=>{
+   const routes=new Set()
+   for(let t=0;t<=322;t+=1.25){
+     trialDemo.draw(t)
+     const s=trialDemo.status()
+     if(s.course!=='wonder'||s.visible!==8||s.stages!==1||s.voided||s.speed<=0)throw Error(JSON.stringify(s))
+     s.masks.forEach(m=>routes.add(m))
+     if(trialDemo.positions().some(p=>!(p.x>.01&&p.x<.99&&p.y>.01&&p.y<.99)))throw Error('clipped elevator')
+   }
+   return {routes:routes.size,sounds:trialDemo.audio.length,records:trialDemo.records.length}
+ })
+ assert.ok(wonder.routes>=8&&wonder.sounds>=130&&!wonder.records)
+ console.log('Two full Wonderland circuits',wonder)
+ await page.locator('canvas').screenshot({path:'captures/wonder-'+milestone+'.png'})
  // Exercise the same audio graph as a spectator, without changing device volume.
  await page.addInitScript(()=>{
    const connect=AudioNode.prototype.connect
@@ -66,7 +83,7 @@ try{
      return connect.call(this,dest,...args)
    }
  })
- await page.goto(base+'?wood=maze')
+ await page.goto(base+'?wood=wonder')
  const button=page.locator('#sound')
  await button.waitFor({state:'visible'})
  assert.equal(await page.evaluate(()=>stats.sources),0)

@@ -1,3 +1,4 @@
+import {milestone,results} from '../m4/version.mjs'
 // Inspect decoded AAC against the raw samples scheduled by the browser.
 // Compare each winner's finish cue across a +/- 40 ms lag window.
 import assert from 'node:assert/strict'
@@ -6,8 +7,8 @@ import {execFileSync} from 'node:child_process'
 import {RATE} from '../sound.js'
 import {RACERS} from '../league.js'
 const tour=process.argv.includes('--tour')
-const dest=tour?'m4/results/4.3/':'m3/results/'
-const base='captures/The-Foundry-'+(tour?'M4.3':'M3')
+const dest=tour?results:'m3/results/'
+const base='captures/The-Foundry-'+(tour?milestone:'M3')
 const report=JSON.parse(readFileSync(dest+'season.json','utf8'))
 const raw=readFileSync(base+'.f32')
 const wav=execFileSync('ffmpeg',['-v','error','-i',base+'.mp4','-vn','-ar','48000','-ac','1','-f','f32le','-'],{maxBuffer:raw.length+65536})

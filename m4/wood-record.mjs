@@ -1,3 +1,4 @@
+import {milestone} from '../m4/version.mjs'
 // One cycle of the garden at the same 30 fps as the league capture.
 import assert from 'node:assert/strict'
 import {samplesFor} from './impact.js'
@@ -9,10 +10,11 @@ import {writeFile} from 'node:fs/promises'
 import {createWriteStream} from 'node:fs'
 import {once} from 'node:events'
 import {execFileSync} from 'node:child_process'
+const wonder=process.argv.includes('--wonder')
 const maze=process.argv.includes('--maze')
-const base=maze?'captures/The-Long-Way-M4.3':'captures/Woodland-M4.3'
+const base=wonder?'captures/Wonderland-'+milestone:maze?'captures/The-Long-Way-'+milestone:'captures/Woodland-'+milestone
 const seed=17
-const build='M4.3'
+const build=milestone
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
 const stream=createWriteStream(base+'.h264')
 try{
@@ -22,9 +24,9 @@ try{
   await page.exposeFunction('writeData',async data=>{
     if(!stream.write(Buffer.from(data,'base64')))await once(stream,'drain')
   })
-  await page.goto(pathToFileURL('captures/Foundry-'+build+'.html').href+(maze?'?wood=maze':'?wood')+'&manual&seed='+seed)
+  await page.goto(pathToFileURL('captures/Foundry-'+build+'.html').href+(wonder?'?wood=wonder':maze?'?wood=maze':'?wood')+'&manual&seed='+seed)
   await page.waitForSelector('body[data-ready]')
-  const perf=await page.evaluate(async maze=>{
+  const perf=await page.evaluate(async ({maze,wonder})=>{
     const speeds=[],paths=[]
 
     const canvas=document.querySelector('canvas')
@@ -64,7 +66,7 @@ try{
       if(i%90===0)await pending
     }
 
-    for(let i=0;i<fps*(maze?85:120);i++){
+    for(let i=0;i<fps*(wonder?160:maze?85:120);i++){
       trialDemo.draw(i/fps)
       const state=trialDemo.status()
       if(state.round===3)break
@@ -79,10 +81,10 @@ try{
     await pending
     if(error)throw error
     return {paths,speeds,submitted,encoded:seen.size,audio:trialDemo.audio,renderer}
-  },maze)
+  },{maze,wonder})
   stream.end()
   await once(stream,'finish')
-  assert.deepEqual(perf.paths,maze?['maze']:['willow','maple'])
+  assert.deepEqual(perf.paths,wonder?['wonder']:maze?['maze']:['willow','maple'])
   assert.equal(perf.encoded,perf.submitted)
   // Offline mix uses the same contact waveforms and motion envelope. The
   // rolling bed is seeded for repeatable video exports.

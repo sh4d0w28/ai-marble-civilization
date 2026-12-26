@@ -197,6 +197,7 @@ function selector(fixed,live,m,l){
   box(fork,m.cherry,0,-.027,-.19,.18,.28,.42,.08)
   return fork
 }
+export {put,box,hoop,disk,timber,trough,tower,funnel,selector,shadowMap}
 export function labyrinthStage(c,fixed,live){
   const m=timber(),map=shadowMap()
   m.contact=new T.MeshBasicMaterial({map,opacity:.8,transparent:true,depthWrite:false})

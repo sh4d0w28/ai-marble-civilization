@@ -1,3 +1,4 @@
+import {milestone} from '../m4/version.mjs'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {writeFile} from 'node:fs/promises'
@@ -7,7 +8,7 @@ try{
  page.on('pageerror',e=>console.log(e.message.slice(0,200)))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,250))})
  for(const course of ['crystal','observatory','foundry']){
- await page.goto(pathToFileURL('captures/Foundry-M4.3.html').href+'?manual&seed=33&course='+course)
+ await page.goto(pathToFileURL('captures/Foundry-'+milestone+'.html').href+'?manual&seed=33&course='+course)
  await page.waitForSelector('body[data-ready]',{timeout:10000})
  for (const t of [0,3,5,6.75,8,11,14,17,20,23,26,29,32,35,37,39,41]){
    const [img,st,pos]=await page.evaluate(t=>{

@@ -18,7 +18,7 @@ function rounded(points){
   }
   return [...line,points.at(-1)]
 }
-function rail(pts,y0,y1){
+export function rail(pts,y0,y1){
   const nodes=rounded(pts.map(([x,z])=>V(x,0,z)))
   const lengths=[0]
   for(let i=1;i<nodes.length;i++)lengths.push(lengths[i-1]+nodes[i].distanceTo(nodes[i-1]))

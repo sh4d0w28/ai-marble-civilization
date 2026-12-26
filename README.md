@@ -4,6 +4,10 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
+## M4.4 · Wooden Wonderland
+
+[Follow a marble around the mill](https://stat.edushm.com/marble-civilization/?wood=wonder) or use [the clean view](https://stat.edushm.com/marble-civilization/?wood=wonder&hud=0). Tap to toggle sound. Four switches, covered bridges and spiral bowls make sixteen paths. A sloping paddle lift brings each marble back into view at the top. One lap lasts 160 seconds including the 32-second return. The timed grooves and paddles keep the marbles apart. Use `node m4/wood-record.mjs --wonder` after packaging to record a full circuit.
+
 ## M4.3 · The Long Way
 
 [Open the three-level wooden run](https://stat.edushm.com/marble-civilization/?wood=maze) or [open the clean stream view](https://stat.edushm.com/marble-civilization/?wood=maze&hud=0). Three switches lead to eight possible journeys, each just over a minute. The fixed camera keeps the bowls, switchbacks and return channels in view. See [timing and playback notes](m4/M4.3.md).

@@ -1,3 +1,4 @@
+import {milestone,results} from '../m4/version.mjs'
 // Export a deterministic, offline 30 fps season from the same WebGL viewer.
 import assert from 'node:assert/strict'
 import {samplesFor} from '../m4/impact.js'
@@ -10,7 +11,7 @@ import {createWriteStream} from 'node:fs'
 import {once} from 'node:events'
 import {execFileSync} from 'node:child_process'
 const tour=process.argv.includes('--tour')
-const build=tour?'M4.3':'M3'
+const build=tour?milestone:'M3'
 const cases=process.argv.includes('--replays')?JSON.parse(await readFile('m3/results/cases.json','utf8')):null
 const base=cases?'captures/M3-replays':'captures/The-Foundry-'+build
 const seed=tour?30:33
@@ -167,6 +168,6 @@ try{
   }
   report.decoded=Number(execFileSync('ffprobe',['-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames','-of','default=nw=1:nk=1',base+'.mp4'],{encoding:'utf8'}).trim())
   assert.equal(report.decoded,report.submitted)
-  await writeFile(cases?'m3/results/replays.json':tour?'m4/results/4.3/season.json':'m3/results/season.json',JSON.stringify(report,null,2)+'\n')
+  await writeFile(cases?'m3/results/replays.json':tour?results+'season.json':'m3/results/season.json',JSON.stringify(report,null,2)+'\n')
   console.log('Frames',report.decoded,'duration',report.duration,cases?'replay reel':'champion '+report.records.at(-1).champion)
 }finally{stream.end();await browser.close()}
