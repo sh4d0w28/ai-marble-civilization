@@ -1,0 +1,14 @@
+Heat 1 at frame 730
+Heat 2 at frame 1991
+Heat 3 at frame 3019
+Heat 4 at frame 3905
+Heat 5 at frame 4970
+Heat 6 at frame 5990
+Heat 7 at frame 6923
+Heat 8 at frame 7964
+Heat 9 at frame 9006
+Heat 10 at frame 9981
+Heat 11 at frame 11061
+Heat 12 at frame 12087
+Frames 12438 duration 414.6 champion 6
+First and final audio checks { heat: 1, lagSamples: 0, correlation: 0.9891123587496531 } { heat: 12, lagSamples: 0, correlation: 0.9973918490115213 } maximum event-to-frame delay 0.032925003968230726 champion { id: 6, name: 'Rose', points: 66, wins: 3, best: 13.801957636647899 }

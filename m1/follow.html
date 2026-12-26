@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow the marble • The Foundry</title>
+<meta name="theme-color" content="#081619">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050708;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}
+main{position:relative;aspect-ratio:9/16;width:min(100vw,56.25dvh);overflow:hidden;background:#081619;container-type:inline-size}
+iframe,#target{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#target{touch-action:manipulation}
+.pick #target{pointer-events:auto;cursor:crosshair}
+.pick iframe{filter:grayscale(1)}
+#ring{position:absolute;width:11cqw;aspect-ratio:1;border-radius:50%;border:.7cqw solid white;box-shadow:0 0 0 .5cqw #071315,0 0 3cqw #000a;transform:translate(-50%,-50%);pointer-events:none}
+#ring:after{content:"";position:absolute;top:-5.5cqw;left:calc(50% - 2cqw);border:2cqw solid transparent;border-top:3cqw solid white}
+section{position:absolute;bottom:0;width:100%;padding:7cqw 6cqw;background:linear-gradient(transparent,#071214f5 16%,#071214);text-align:center}
+.pick section{pointer-events:none}
+h1{font-size:5.8cqw;margin:3cqw 0 2cqw;letter-spacing:-.03em}
+p{font-size:3.9cqw;line-height:1.4;color:#ccdcda;margin:0 auto 3cqw}
+button{font:700 4cqw system-ui,sans-serif;padding:3cqw 8cqw;border:none;border-radius:9cqw;background:#ffd182;color:#20170a;cursor:pointer}
+button:disabled{opacity:.6}
+a{color:#ffdc9a;text-decoration:none;font-weight:500;font-size:3.6cqw;display:block;margin-top:4cqw}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<iframe src="./?manual&amp;hud=0&amp;quality=lite" title="Foundry test race" tabindex="-1"></iframe>
+<div id="ring" hidden></div><div id="target"></div>
+<section aria-live="polite">
+<h1>Follow the marble</h1>
+<p>Keep your eye on the marked marble. When the colors fade, tap it.</p>
+<button disabled>Loading…</button>
+<a href="./">Watch the race</a>
+</section>
+</main>
+<script>
+const get=s=>document.querySelector(s)
+const frame=get('iframe'), ring=get('#ring'), panel=get('section'), button=get('button')
+const names=['Ember','Tide','Honey','Jade','Iris','Pearl','Rose','Sky']
+const key='foundry-follow-v1'
+const first=4.45,last=8.53
+let app,id,mode='loading',results=[]
+try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  if(Array.isArray(saved)&&saved.every(v=>typeof v==='boolean'))results=saved.slice(0,5)
+}catch{}
+function mark(){
+  const p=app.positions().find(v=>v.id===id)
+  ring.style.left=p.x*100+'%'
+  ring.style.top=p.y*100+'%'
+  ring.hidden=false
+}
+function prepare(){
+  if(results.length===5){results=[];try{localStorage.removeItem(key)}catch{}}
+  mode='ready'
+  id=crypto.getRandomValues(new Uint8Array(1))[0]%8
+  app.draw(first)
+  mark()
+  get('h1').textContent='Follow '+names[id]
+  get('p').textContent='Watch the circled marble through the turn. When the colors fade, tap it.'
+  button.textContent='Start · viewer '+(results.length+1)+' of 5'
+  button.disabled=false
+}
+function poll(){
+  app=frame.contentWindow.trialDemo
+  if(app)prepare()
+  else if(performance.now()<30000)setTimeout(poll,100)
+  else get('p').textContent='The viewer did not load. Check WebGL 2 support and reload.'
+}
+poll()
+button.onclick=()=>{
+  if(mode==='results'){prepare();return}
+  if(mode!=='ready')return
+  panel.hidden=ring.hidden=true
+  mode='running'
+  const start=performance.now()
+  function play(now){
+    const t=Math.min(last,first+(now-start)/1000)
+    app.draw(t)
+    if(t<last)return requestAnimationFrame(play)
+    mode='pick'
+    get('main').className='pick'
+    get('h1').textContent='Tap the marble you followed'
+    get('p').textContent='One choice per viewer.'
+    button.hidden=get('a').hidden=true
+    panel.hidden=false
+  }
+  requestAnimationFrame(play)
+}
+get('#target').onclick=e=>{
+  if(mode!=='pick')return
+  const bounds=frame.getBoundingClientRect()
+  const distance=p=>Math.hypot(p.x*bounds.width+bounds.x-e.clientX,p.y*bounds.height+bounds.y-e.clientY)
+  const chosen=app.positions().sort((a,b)=>distance(a)-distance(b))[0]
+  if(distance(chosen)>.065*bounds.width)return
+  const ok=chosen.id===id
+  results.push(ok)
+  try{localStorage.setItem(key,JSON.stringify(results))}catch{}
+  get('main').className=''
+  mark()
+  mode='results'
+  get('h1').textContent=ok?'Correct · '+names[id]:'You followed '+names[chosen.id]
+  const count=results.filter(Boolean).length
+  get('p').textContent=names[id]+' is circled. '+count+' of '+results.length+' correct on this device. '+(results.length===5?'Group complete.':'Pass it to a new viewer.')
+  button.hidden=get('a').hidden=false
+  button.textContent=results.length===5?'Start a new group':'Next viewer'
+}
+</script>
+</body>
+</html>

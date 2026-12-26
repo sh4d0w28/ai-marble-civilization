@@ -1,0 +1,50 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+await mkdir('captures',{recursive:true})
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:930}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('http://127.0.0.1:5179/')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  const get=id=>page.locator('#'+id)
+  await get('pauseBtn').click()
+  assert(await get('paused').isVisible())
+  await page.keyboard.press('Space')
+  await get('audioBtn').click()
+  await page.waitForSelector('[aria-label="Mute sound"]')
+  await page.keyboard.press('KeyM')
+  await get('speedBtn').click()
+  await get('speedBtn').click()
+  assert.equal(await get('speedBtn').innerText(),'2×')
+  await page.keyboard.press('KeyB')
+  assert.equal(await get('rows').isVisible(),false)
+  await page.keyboard.press('Escape')
+  assert.equal(await get('rows').isVisible(),true)
+  await page.waitForFunction(()=>document.getElementById('timer').textContent>'00:04.30')
+  await page.screenshot({path:'captures/desktop.jpg',quality:95})
+  await page.setViewportSize({width:390,height:844})
+  const {height,width}=await get('stage').boundingBox()
+  assert(Math.abs(width/height-9/16)<.001)
+  await page.waitForSelector('#splits:not([hidden]), #podium:not([hidden])',{timeout:60000})
+  assert.equal(await get('splits').evaluate(el=>getComputedStyle(el).position),'absolute')
+  if(await get('splits').isVisible()){
+    assert(await get('splits').evaluate(el=>{
+      const rect=el.firstElementChild.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))
+    }))
+  }
+  await page.screenshot({path:'captures/finish.jpg'})
+  await page.waitForSelector('#podium:not([hidden])',{timeout:45000})
+  const points=await page.locator('#rows .row span:last-child:not(.name *)').allTextContents()
+  assert.equal(points.reduce((s,n)=>s+Number(n),0),39)
+  await page.waitForFunction(()=>document.querySelector('#round').textContent==='02')
+  await page.reload()
+  await page.waitForSelector('#loading',{state:'hidden'})
+  assert.equal(await get('round').innerText(),'02')
+  assert.deepEqual(await page.locator('#rows .row span:last-child:not(.name *)').allTextContents(),points)
+  assert.deepEqual(errors,[])
+  console.log('Passed. Controls, portrait dimensions, results, saved standings and restart verified.')
+} finally {await browser.close()}

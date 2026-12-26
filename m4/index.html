@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Civilization • Live league</title>
+<meta name="version" content="4.3">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#050708;color:#fff}
+body{display:grid;place-items:center}
+main{position:relative;aspect-ratio:9/16;width:min(100vw,56.25dvh);overflow:hidden;container-type:inline-size;background:#071214}
+canvas{width:100%;height:100%;display:block}
+#message{pointer-events:none;position:absolute;inset:40% 8%;text-align:center;font:4cqw system-ui}
+#sound{position:absolute;right:5%;bottom:1.6%;padding:0 3.5%;height:clamp(36px,10cqw,48px);font:500 clamp(12px,3.25cqw,17px) 'IBM Plex Mono',monospace;color:#ffce84;border:1px solid #eeb36480;border-radius:6px;background:#051315ed;cursor:pointer;transition:opacity .25s}
+#sound[aria-pressed=true]{color:#b9f8e0;border-color:#8fdbc966;opacity:.28}
+#sound[aria-pressed=true]:not(:focus-visible){animation:clear 2s both}
+@keyframes clear{0%,60%{opacity:1}100%{opacity:0}}
+#sound:focus-visible{opacity:1}
+.wood #sound{color:#fff4d9;border-color:#ffdead55;background:#2e1a0dde}
+</style>
+</head>
+<body>
+<main>
+<canvas aria-label="The Foundry, marble race"></canvas>
+<button id="sound" hidden aria-pressed="false">Enable sound</button>
+<div id="message"></div>
+</main>
+<script type="module" src="./shot.js"></script>
+</body>
+</html>

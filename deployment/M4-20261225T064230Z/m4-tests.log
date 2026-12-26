@@ -1,0 +1,37 @@
+
+> marble-civilization@0.1.0 test
+> node --test
+
+✔ ranks by finish order and restores a completed heat (3.0705ms)
+✔ breaks tied scores by season wins and lifetime best (0.219875ms)
+✔ returns final standings and starts a new season with the previous champion and lifetime records (1.152542ms)
+✔ recovers from malformed saves and denied storage (0.230917ms)
+✔ invalid or unfinished results do not mutate the league (0.246375ms)
+✔ track coordinates and banks agree with the race positions on both sides of the drop (19.737292ms)
+✔ gate hold, sphere contacts, airborne descent, containment and eight unique finishes (1230.648334ms)
+✔ replay uses the same physical crossing times across different color orders (892.265708ms)
+✔ each entrant starts three times in each row and three times across the two highest-win slots (37.646334ms)
+✔ legacy scores and bests survive a void, retry, settlement and reload (1486.437791ms)
+✔ all recorded rescue cases and closest finish reproduce the sweep (2054.81975ms)
+✔ twelve rounds score exactly once, crown one champion and load the next grid (8750.423959ms)
+✔ a close margin produces one silent replay with the recorded winner and a bounded pose buffer (1542.437875ms)
+✔ identical cuts, sound events and order at different output rates, with no replay for a clear win (973.118292ms)
+✔ champion highlight survives reload and replay playback cannot advance the league (8783.144583ms)
+✔ glass, wood and metal have distinct repeatable impact samples (6.552875ms)
+✔ all eight physical cups meet the port at their indexed release time (7.592208ms)
+✔ three seasons rotate, save the correct bests, and spread the release advantage (7361.19325ms)
+✔ v2 storage stays intact with history, points and old bests separate from new tracks (1132.0895ms)
+✔ close finishes replay both chutes on the original surface and preserve the save (143.151791ms)
+✔ raised rotor guard contains all seven former escapes (3789.219167ms)
+✔ races start in a shuffled row and replay across different frame rates (161.939042ms)
+✔ finish uses the center crossing time and the result stays fixed as balls exit (15.676833ms)
+✔ a marble perfectly balanced on a peg is released without teleporting (22.6105ms)
+✔ seed sweep checks containment, completion, pacing, and winner variety (1843.761417ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12726.287167

@@ -1,0 +1,7 @@
+{
+  frames: 2016,
+  duration: 67.2,
+  paths: [ 'willow', 'maple' ],
+  peak: 0.03945603221654892,
+  contacts: 65
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Civilization • Motion test</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#05090b;color:#edfafb;font:14px system-ui;display:grid;place-content:center;gap:10px}
+main{position:relative;width:min(100vw,calc((100dvh - 132px)*.5625));margin:auto;aspect-ratio:9/16;background:#071214}
+canvas{width:100%;height:100%;display:block;cursor:pointer}
+#message{pointer-events:none;position:absolute;inset:40% 8%;text-align:center}
+section{width:min(100vw,460px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 6px}
+header{grid-column:1/-1;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.09em;color:#efb676;text-transform:uppercase;display:flex;justify-content:space-between}
+small{font-size:11px;color:#9db7bc;letter-spacing:.03em}
+select,button{border:1px solid #345258;color:inherit;background:#0b1b20;border-radius:6px;font:600 14px system-ui;height:40px;cursor:pointer;min-width:0;text-align:center}
+#sound{background:#ffc47a;color:#111;border-color:#ffc47a}
+#sound[aria-pressed=true]{background:#112e2a;color:#8de6cb;border-color:#48877c}
+</style>
+</head>
+<body>
+<main>
+<canvas aria-label="Marble race preview, tap to toggle sound"></canvas>
+<div id="message">Preparing the track…</div>
+</main>
+<section>
+<header>Motion test <small>Same draw · diameter %</small></header>
+<select id="course" aria-label="Course">
+<option value="foundry">The Foundry</option><option value="crystal" selected>Crystal Palace</option><option value="observatory">Observatory</option>
+</select>
+<select id="model" aria-label="Physics and diameter">
+<option value="live">M4 baseline · 100%</option>
+<option value="0.456">Rapier · 100%</option>
+<option value="0.38">Rapier · 83%</option>
+<option value="0.36">Rapier · 79%</option>
+<option value="0.33">Rapier · 72%</option><option value="bumper" selected>72% + bumpers</option>
+</select>
+<button id="restart">Restart race</button><button id="sound" aria-pressed="false">Enable sound</button>
+</section>
+<script type="module" src="./shot.js"></script>
+</body>
+</html>

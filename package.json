@@ -1,0 +1,23 @@
+{
+  "name": "marble-civilization",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "vite --host 127.0.0.1 --port 5179 --strictPort",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/oswald": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

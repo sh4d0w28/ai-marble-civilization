@@ -1,0 +1,28 @@
+
+> marble-civilization@0.1.0 test
+> node --test
+
+✔ ranks by finish order and restores a completed heat (2.0645ms)
+✔ breaks tied scores by season wins and lifetime best (0.109375ms)
+✔ returns final standings and starts a new season with the previous champion and lifetime records (1.320167ms)
+✔ recovers from malformed saves and denied storage (0.316708ms)
+✔ invalid or unfinished results do not mutate the league (0.241416ms)
+✔ track coordinates and banks agree with the race positions on both sides of the drop (2.942125ms)
+✔ gate hold, sphere contacts, airborne descent, containment and eight unique finishes (595.6175ms)
+✔ replay uses the same physical crossing times across different color orders (782.466833ms)
+✔ each entrant starts three times in each row and three times across the two highest-win slots (12.576541ms)
+✔ legacy scores and bests survive a void, retry, settlement and reload (801.319375ms)
+✔ all recorded rescue cases and closest finish reproduce the sweep (2164.753625ms)
+✔ twelve rounds score exactly once, crown one champion and load the next grid (5994.388958ms)
+✔ races start in a shuffled row and replay across different frame rates (77.22425ms)
+✔ finish uses the center crossing time and the result stays fixed as balls exit (6.128167ms)
+✔ a marble perfectly balanced on a peg is released without teleporting (9.223167ms)
+✔ seed sweep checks containment, completion, pacing, and winner variety (1225.52ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9157.628959

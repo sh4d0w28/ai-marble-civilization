@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marble Civilization · The Foundry</title>
+<meta name="theme-color" content="#0c1013">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mark" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="23" stroke-width="3"/>
+  <path d="M10 34C14 17 41 11 48 30S20 51 21 33S42 25 39 34C36 42 27 36 31 30" stroke-width="3.6"/>
+  <path d="M12 36Q-9 57 23 49C46 43 74 16 52 20" stroke-width="3"/>
+  <path d="M50 1L52 7L58 9L52 11L50 17L48 11L42 9L48 7Z" fill="currentColor" stroke="none"/>
+</symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3m0 1c6-5 10 4 17 0v11c-7 4-11-5-17 0"/><path d="M10 3v11m5-9v11M4 9c6-5 10 4 17 0"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 8-6-1-6-8zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 16v5m-5 0h10"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-4M10 2h4m-2 0v3m6 2 2-2"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+</defs></svg>
+<main>
+<section class="left panel">
+  <header>
+    <svg class="logo"><use href="#mark"/></svg>
+    <h1>Marble<br><span>Civilization</span></h1>
+  </header>
+  <section class="course">
+    <div class="label">Circuit 01</div>
+    <h2>The Foundry</h2>
+    <p>Eight marbles. Twelve heats.<br>One season champion.</p>
+  </section>
+  <nav aria-label="Race controls">
+    <button id="pauseBtn" title="Pause or resume (Space)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+    <button id="speedBtn" title="Change speed (S)" aria-label="Change speed">1×</button>
+    <button id="audioBtn" title="Toggle effects (M)" aria-label="Enable sound"><svg><use href="#mute"/></svg></button>
+    <button id="viewBtn" title="Toggle broadcast view (B)" aria-label="Toggle broadcast view"><svg><use href="#expand"/></svg></button>
+  </nav>
+</section>
+<section id="stage" aria-label="Autonomous marble race">
+  <canvas id="field"></canvas>
+  <div class="strip top">
+    <div class="heat"><svg><use href="#flag"/></svg>Heat <b id="round"></b><small>/ 12</small></div>
+    <div class="state"><i></i><span id="phase">Ready</span></div>
+    <div class="timer" id="timer">00:00.00</div>
+  </div>
+  <div id="count"></div>
+  <div id="splits" hidden></div>
+  <div id="podium" hidden></div>
+  <div class="strip bottom">
+    <div class="leader" id="leader"></div>
+    <div id="lamps" aria-label="Finish order"></div>
+  </div>
+  <div id="paused" hidden>Paused</div>
+  <div id="loading">Starting the machine…</div>
+</section>
+<section class="right panel">
+  <div class="label" id="season"></div>
+  <h2><svg><use href="#trophy"/></svg>Standings</h2>
+  <div class="row labels"><span>#</span><span>Racer</span><span>Wins</span><span>Pts</span></div>
+  <div id="rows"></div>
+  <div class="record">
+    <div class="label"><svg><use href="#clock"/></svg>Track record</div>
+    <div id="record"></div>
+  </div>
+</section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

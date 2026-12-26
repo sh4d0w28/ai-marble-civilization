@@ -1,0 +1,125 @@
+{
+  "buildHash": "c8ab86cf7d48f61732ada50e24b9ac2ac79479540e7c69757f85a16ce674a4db",
+  "tests": [
+    {
+      "heat": 1,
+      "lagSamples": 0,
+      "correlation": 0.9972623842793831
+    },
+    {
+      "heat": 2,
+      "lagSamples": 0,
+      "correlation": 0.9975662286411527
+    },
+    {
+      "heat": 3,
+      "lagSamples": 0,
+      "correlation": 0.997073935534026
+    },
+    {
+      "heat": 4,
+      "lagSamples": 0,
+      "correlation": 0.997390752858423
+    },
+    {
+      "heat": 5,
+      "lagSamples": 0,
+      "correlation": 0.9928703586404063
+    },
+    {
+      "heat": 6,
+      "lagSamples": 0,
+      "correlation": 0.9975633012921143
+    },
+    {
+      "heat": 7,
+      "lagSamples": 0,
+      "correlation": 0.9978705664468487
+    },
+    {
+      "heat": 8,
+      "lagSamples": 0,
+      "correlation": 0.9975193839950349
+    },
+    {
+      "heat": 9,
+      "lagSamples": 0,
+      "correlation": 0.9973276138306066
+    },
+    {
+      "heat": 10,
+      "lagSamples": 0,
+      "correlation": 0.9973629788839342
+    },
+    {
+      "heat": 11,
+      "lagSamples": 0,
+      "correlation": 0.9973483042578155
+    },
+    {
+      "heat": 12,
+      "lagSamples": 0,
+      "correlation": 0.9973719288136239
+    }
+  ],
+  "scores": [
+    {
+      "id": 1,
+      "name": "Tide",
+      "points": 71,
+      "wins": 2,
+      "best": 13.882461552695883
+    },
+    {
+      "id": 5,
+      "name": "Pearl",
+      "points": 64,
+      "wins": 2,
+      "best": 11.12150964211834
+    },
+    {
+      "id": 2,
+      "name": "Honey",
+      "points": 60,
+      "wins": 2,
+      "best": 11.893685904205686
+    },
+    {
+      "id": 7,
+      "name": "Sky",
+      "points": 60,
+      "wins": 2,
+      "best": 14.73380665769914
+    },
+    {
+      "id": 6,
+      "name": "Rose",
+      "points": 56,
+      "wins": 2,
+      "best": 14.425369363036374
+    },
+    {
+      "id": 4,
+      "name": "Iris",
+      "points": 54,
+      "wins": 1,
+      "best": 14.19566078790039
+    },
+    {
+      "id": 0,
+      "name": "Ember",
+      "points": 54,
+      "wins": 0,
+      "best": 15.246628144279502
+    },
+    {
+      "id": 3,
+      "name": "Jade",
+      "points": 49,
+      "wins": 1,
+      "best": 14.067975324630762
+    }
+  ],
+  "maxFrameDelay": 0.03286000896753194,
+  "decoded": 11994
+}

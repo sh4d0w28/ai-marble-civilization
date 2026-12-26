@@ -1,0 +1,32 @@
+
+> marble-civilization@0.1.0 test
+> node --test
+
+✔ ranks by finish order and restores a completed heat (1.160708ms)
+✔ breaks tied scores by season wins and lifetime best (0.112083ms)
+✔ returns final standings and starts a new season with the previous champion and lifetime records (1.498167ms)
+✔ recovers from malformed saves and denied storage (1.202917ms)
+✔ invalid or unfinished results do not mutate the league (0.339541ms)
+✔ track coordinates and banks agree with the race positions on both sides of the drop (3.291792ms)
+✔ gate hold, sphere contacts, airborne descent, containment and eight unique finishes (1530.624834ms)
+✔ replay uses the same physical crossing times across different color orders (1738.333166ms)
+✔ each entrant starts three times in each row and three times across the two highest-win slots (17.504541ms)
+✔ legacy scores and bests survive a void, retry, settlement and reload (1932.883334ms)
+✔ all recorded rescue cases and closest finish reproduce the sweep (4689.648042ms)
+✔ twelve rounds score exactly once, crown one champion and load the next grid (5520.715542ms)
+✔ a close margin produces one silent replay with the recorded winner and a bounded pose buffer (1952.779667ms)
+✔ identical cuts, sound events and order at different output rates, with no replay for a clear win (2441.469417ms)
+✔ champion highlight survives reload and replay playback cannot advance the league (6845.336458ms)
+✔ glass, wood and metal have distinct repeatable impact samples (8.45625ms)
+✔ races start in a shuffled row and replay across different frame rates (164.683ms)
+✔ finish uses the center crossing time and the result stays fixed as balls exit (1.947375ms)
+✔ a marble perfectly balanced on a peg is released without teleporting (32.956917ms)
+✔ seed sweep checks containment, completion, pacing, and winner variety (2975.197625ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12379.351

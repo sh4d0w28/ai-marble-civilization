@@ -1,0 +1,43 @@
+{
+  "base": "https://stat.edushm.com/marble-civilization/",
+  "release": "M4.3-20261226T032438Z",
+  "checkedAt": "2026-12-26T03:25:07.904Z",
+  "verified": [
+    {
+      "path": "index.html",
+      "hash": "1962b5016d9a8283543eff596b4547a339be01d4aef34b02d2496e597fc43caa",
+      "bytes": 1571,
+      "status": 200
+    },
+    {
+      "path": "follow.html",
+      "hash": "29d8444f1e433e0b07a8bd3611036ea043d1b0090b4028bf482553cd284c8814",
+      "bytes": 7792,
+      "status": 200
+    },
+    {
+      "path": "licenses.txt",
+      "hash": "e7f87482e3b3698e50038ab8b6abc37e7184d4072ff759731a0b9f9061a0f634",
+      "bytes": 22321,
+      "status": 200
+    },
+    {
+      "path": "assets/index-b41fJz6J.js",
+      "hash": "90fed4405d4e53e573d362ee6fc241a638103e5169935cd4c7d088e5dd721913",
+      "bytes": 5027054,
+      "status": 200
+    },
+    {
+      "path": "assets/index-HjBs1ZL-.css",
+      "hash": "d093a7d2d5436f2c475f8ca852561585cda004988bdc8a389336d70a1b37a85b",
+      "bytes": 165742,
+      "status": 200
+    },
+    {
+      "path": "",
+      "hash": "1962b5016d9a8283543eff596b4547a339be01d4aef34b02d2496e597fc43caa",
+      "bytes": 1571,
+      "status": 200
+    }
+  ]
+}

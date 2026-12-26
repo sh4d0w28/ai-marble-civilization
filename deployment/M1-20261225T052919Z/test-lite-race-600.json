@@ -1,0 +1,50 @@
+{
+  "host": "Darwin 27.2.0 arm64",
+  "browser": "159.0.8154.113",
+  "quality": "lite",
+  "shot": "race",
+  "seconds": 600,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+  "settings": {
+    "codec": "avc1.640028",
+    "width": 1080,
+    "height": 1920,
+    "framerate": 30,
+    "latencyMode": "realtime",
+    "bitrate": 3800000,
+    "hardwareAcceleration": "prefer-hardware",
+    "avc": {
+      "format": "annexb"
+    }
+  },
+  "rich": false,
+  "wallMs": 600002.5,
+  "total": 18000,
+  "submitted": 18000,
+  "encoded": 18000,
+  "missedSlots": 0,
+  "encoderLoss": 0,
+  "lossPercent": 0,
+  "bytes": 283078354,
+  "maxQueue": 4,
+  "frameIntervalMs": {
+    "1": 44.2,
+    "0.5": 33.3,
+    "0.95": 37.5,
+    "0.99": 38.1
+  },
+  "drawAndSubmitMs": {
+    "1": 39.2,
+    "0.5": 3.7,
+    "0.95": 5,
+    "0.99": 5.7
+  },
+  "latenessMs": {
+    "1": 14.167,
+    "0.5": 0.933,
+    "0.95": 4.867,
+    "0.99": 5.2
+  },
+  "missing": [],
+  "decoded": 18000
+}

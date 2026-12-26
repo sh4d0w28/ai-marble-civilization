@@ -1,0 +1,5 @@
+Synthetic taps checked, including wrong response, hit detection and group total.
+Muted five-second test checked with synthetic choices only
+Flywheel pixel check [ 0, 0.28035087719298246 ]
+36 browser heats in sequence, exactly one active stage per sample.
+Verified both new replay views and the Foundry flywheel at http://127.0.0.1:5179/captures/tour/

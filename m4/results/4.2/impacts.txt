@@ -1,0 +1,5 @@
+glass 0.699 0.076 -19.3 dB peak change -12.1 dB energy change
+wood 0.264 0.045 -15.4 dB peak change -9.9 dB energy change
+metal 0.167 0.056 -9.5 dB peak change -7.0 dB energy change
+gate 0.204 0.095 -6.6 dB peak change -5.1 dB energy change
+finish 0.176 0.104 -4.6 dB peak change -3.9 dB energy change
