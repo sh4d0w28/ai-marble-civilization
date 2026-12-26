@@ -1,12 +1,11 @@
+import {quarterSawn} from './finish.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {canvasMap} from '../m1/studio.js'
-import {dice} from './feeder.js'
 import {levels,R,mouth,throat,heightAt} from './labyrinth.js'
 
 const V=(x,y,z)=>new T.Vector3(x,y,z)
 const tau=Math.PI*2
-const rand=dice(4213)
 const mat=(color,props)=>new T.MeshStandardMaterial({color,roughness:.57,side:T.DoubleSide,...props})
 function put(group,geom,material,x=0,y=0,z=0){
   const ob=new T.Mesh(geom,material)
@@ -25,22 +24,7 @@ function box(g,m,x,y,z,w,h,d,b=.04){
   return put(g,new RoundedBoxGeometry(w,h,d,2,b),m,x,y,z)
 }
 function timber(){
-  const grain=canvasMap(1024,512,(ctx,w,h)=>{
-    const im=ctx.createImageData(w,h)
-    for(let j=0;j<h;j++){
-      const fiber=rand()
-      for(let i=0;i<w;i++){
-        const x=tau*i/w,y=tau*j/h
-        const a=y+.048*Math.sin(x+.5*y)+.009*Math.sin(2*x+4*y)+.018*Math.sin(3*x+2*y)
-        const b=18*a+2.8*Math.sin(3*a)+.67*Math.sin(a-x)+.54*Math.sin(6*a)
-        const pore=Math.pow(.5+.5*Math.sin(5*b+.72*Math.sin(19*a)),12)
-        const v=223+12*Math.sin(b)+7*Math.cos(5*a)+6*Math.sin(198*a)-22*pore+6*fiber+16*(rand()-.5)
-        const k=(j*w+i)*4
-        im.data.set([v,v,v,255],k)
-      }
-    }
-    ctx.putImageData(im,0,0)
-  })
+  const grain=quarterSawn()
   const wood=(color,roughness=.51)=>mat(color,{map:grain,bumpMap:grain,bumpScale:.021,roughness})
   return {beech:wood(0xffdbaf),maple:wood(0xffe7c6),cherry:wood(0xb96a40),walnut:wood(0x60331e),
     blocks:[0xe2b687,0xeecb9e,0xf2cc9b,0xffdeb5,0xeab986].map(c=>wood(c)),
@@ -130,7 +114,7 @@ function tower(group,m,x,z,top,w=1.42,d=1.42){
   foot.rotation.x=-Math.PI/2
   const count=Math.max(1,Math.round((top-floor)/1.16)),h=(top-floor)/count
   for(let i=0;i<count;i++){
-    const col=m.blocks[Math.floor(rand()*m.blocks.length)]
+    const col=m.blocks[Math.abs(Math.round(x*31+z*19+i*67))%m.blocks.length]
     const y=floor+i*h+h/2
     if(w>1.4&&i>0&&(count-i)%4===2){
       // A through-bore in occasional support bricks, like a toy tunnel.

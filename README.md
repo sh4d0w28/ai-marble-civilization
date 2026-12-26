@@ -4,6 +4,10 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
+## M4.5 · Materials and light
+
+All wooden views share new maple grain, softer shadows, window light and refractive glass. The stationary camera lets the viewer compute contact shading once per set. Use `?wood=wonder&manual&seed=17` and `trialDemo.draw(6)` for a repeatable comparison.
+
 ## M4.4 · Wooden Wonderland
 
 [Follow a marble around the mill](https://stat.edushm.com/marble-civilization/?wood=wonder) or use [the clean view](https://stat.edushm.com/marble-civilization/?wood=wonder&hud=0). Tap to toggle sound. Four switches, covered bridges and spiral bowls make sixteen paths. A sloping paddle lift brings each marble back into view at the top. One lap lasts 160 seconds including the 32-second return. The timed grooves and paddles keep the marbles apart. Use `node m4/wood-record.mjs --wonder` after packaging to record a full circuit.

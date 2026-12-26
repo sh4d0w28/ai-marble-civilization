@@ -32,6 +32,9 @@ vec3 env(vec3 v){
 }
 void main(){
   vec3 eye=normalize(cameraPosition-positionW);
+  #ifdef POLISHED
+  eye=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
+  #endif
   vec3 n=normalize(normalW);
   vec3 r=reflect(-eye,n);
   vec3 q=normalize(local);
@@ -80,9 +83,21 @@ void main(){
   col+=vec3(1.,.9,.72)*pow(max(0.,dot(r,sun)),170.)*4.;
   col+=vec3(.65,.84,1.)*pow(max(0.,dot(r,normalize(vec3(.33,.75,-.68)))),50.)*.55;
   col+=vec3(.62,.78,.82)*pow(1.-v,4.)*.34;
+  #ifdef POLISHED
+  // Trace through both interfaces of a unit glass sphere (n = 1.51).
+  vec3 ray=refract(-eye,n,1./1.51);
+  vec3 exitPoint=n-2.*dot(n,ray)*ray;
+  vec3 transmitted=refract(ray,-exitPoint,1.51);
+  vec2 shift=(mat3(viewMatrix)*(exitPoint+.82*transmitted)).xy;
+  vec3 through=texture2D(backdrop,uv+shift*vec2(.027,.0152)).rgb;
+  float edge=smoothstep(.1,.45,v)*(1.-smoothstep(.48,.89,v));
+  col=mix(col,through*(pigment*.8+.31),.53*edge);
+  float glint=pow(max(0.,dot(r,normalize(vec3(-.4,.82,.36)))),95.);
+  col+=glint*vec3(2.6,2.4,2.1)+pow(1.-v,3.)*vec3(.27,.23,.17);
+  #endif
   gl_FragColor=vec4(col,1.);
 }`
-export function marbles(scene,studio,backdrop,viewport,rich,radius=RADIUS,transfer,course){
+export function marbles(scene,studio,backdrop,viewport,rich,radius=RADIUS,transfer,course,polished=false){
   const diameter=2*radius
   const footprint=course?radius/.456:1
   const sphere=new T.SphereGeometry(diameter/2,80,48)
@@ -101,7 +116,7 @@ export function marbles(scene,studio,backdrop,viewport,rich,radius=RADIUS,transf
   const colors=RACERS.map(r=>new T.Color(r.color))
   for(const {id} of RACERS){
     const pigment=new T.Color(RACERS[id].color)
-    const glass=new T.ShaderMaterial({defines:rich?{NEIGHBORS:1}:{},vertexShader:vs,fragmentShader:fs,uniforms:{
+    const glass=new T.ShaderMaterial({defines:{...(rich?{NEIGHBORS:1}:{}),...(polished?{POLISHED:1}:{})},vertexShader:vs,fragmentShader:fs,uniforms:{
       centers:{value:centers},colors:{value:colors},radius:{value:radius},
       studio:{value:studio},backdrop:{value:backdrop},viewport:{value:viewport},style:{value:id*1.7},
       pigment:{value:pigment},accent:{value:new T.Color(id===5?0xb67b28:0xfff5dc)}

@@ -16,8 +16,8 @@
 | M4.1 · Rolling and collisions | Passing room, rigid-body physics and audible impacts | Matched races, course reports, replay and sound checks | Engineering passed · published |
 | M4.2 · Woodland | Two quiet wooden paths on a dedicated stream link | Wooden path tests, portrait recording and browser audio | Engineering passed · published |
 | M4.3 · The Long Way | A continuous three-tier run with eight routes | Full routing cycle, vertical video and touch playback | Engineering passed · published |
-| M4.4 · Wooden Wonderland | Four decks and a visible return lift | Sixteen-route traversal, switch and lift clearance | Engineering passed · staged |
-| M4.5 · Materials and light | Natural grain, glass and softer shadows | Matched portrait views and render checks | Planned |
+| M4.4 · Wooden Wonderland | Four decks and a visible return lift | Sixteen-route traversal, switch and lift clearance | Engineering passed · published |
+| M4.5 · Materials and light | Natural grain, glass and softer shadows | Matched portrait views and render checks | Engineering passed · published |
 | M4.6 · Meditative stream | Stereo movement, ambient sound, daylight and route variety | Audio, light cycle and route tests | Planned |
 | M5 · Living city | Each championship leaves a visible mark | City time-lapse and save recovery test | Planned |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |
@@ -144,6 +144,10 @@ Three branching levels form eight combinations. [The timing report](m4/M4.3.md) 
 ## M4.4 · Wooden Wonderland
 
 Four paired routes reconnect through spiral bowls. A marble leaves every 20 seconds, crosses four levels in 128 seconds including the two connecting runs, then rides a paddle to the top in 32 seconds. Tests follow every color through all 16 paths and check paddle alignment and sphere clearance. The lift uses the same clock as the path sampler.
+
+## M4.5 · Materials and light
+
+The wooden streams use a continuous maple grain with darker growth rings, rays and small pores. Each fixed view bakes contact shading from depth and adds a diffuse window pattern. The rolling glass shader computes both refractions at an index of 1.51 and samples the background in screen space. Compare the same manual seed and time on either build, including the bend and paddle lift. The technique approximates transmitted light and does not ray trace the room.
 
 ## M5 · Give race results a lasting consequence
 

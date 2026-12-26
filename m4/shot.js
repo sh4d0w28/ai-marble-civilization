@@ -7,6 +7,7 @@ import {Labyrinth,R as mazeRadius} from './labyrinth.js'
 import {labyrinthStage} from './labyrinth-stage.js'
 import {Wonderland} from './wonder.js'
 import {wonderStage} from './wonder-stage.js'
+import {bakeContact} from './finish.js'
 import {Garden} from './garden.js'
 import {gardenStage} from './garden-stage.js'
 import {rolling,hit,toggle as toggleSound} from './audio.js'
@@ -110,7 +111,7 @@ async function render(){
       Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:88})
     }
     sun.shadow.camera.updateProjectionMatrix()
-    sun.shadow.radius=4
+    sun.shadow.radius=6
     scene.fog=null
     scene.environmentIntensity=.41
     fill.color.set(0xfff3e3)
@@ -118,6 +119,7 @@ async function render(){
     scene.children.filter(o=>o.isPointLight).forEach(o=>{o.intensity=0})
   }
   const post=finishPass(renderer,width,height,rich)
+  const shade=wood?bakeContact(renderer,post,camera):null
   const live=new T.Scene()
   live.environment=env
   live.environmentIntensity=.74
@@ -136,7 +138,7 @@ async function render(){
       const fixed=new T.Group(),moving=new T.Group()
       scene.add(fixed);live.add(moving)
       const mech=(wonder?wonderStage:maze?labyrinthStage:wood?gardenStage:stage)(course,fixed,moving)
-      const roll=marbles(moving,env,post.bg.texture,new T.Vector2(width,height),rich,radius,mech.transfer,course)
+      const roll=marbles(moving,env,post.bg.texture,new T.Vector2(width,height),rich,radius,mech.transfer,course,wood)
       stages.set(key,{fixed,moving,mech,roll})
     }
     active=stages.get(key)
@@ -187,6 +189,7 @@ async function render(){
       if(!wood)point(camera,course,angle)
       renderer.setRenderTarget(post.bg)
       renderer.render(scene,camera)
+      shade?.()
     }
     active.mech.update(state)
     active.roll(state.heat)

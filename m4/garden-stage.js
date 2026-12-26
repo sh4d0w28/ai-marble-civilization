@@ -1,3 +1,4 @@
+import {quarterSawn} from './finish.js'
 import * as T from 'three'
 import {canvasMap} from '../m1/studio.js'
 import {dice,DRUM,rotation} from './feeder.js'
@@ -39,13 +40,7 @@ function texture(w,h,paint){
 }
 function surfaceMaterials(c,rand){
   // The longitudinal UV coordinate follows each laminated strip around the turn.
-  const fibers=texture(1024,512,(u,v)=>{
-    const x=u*TAU
-    const a=v*TAU+.038*Math.sin(x+v*11)+.014*Math.sin(2*x-v*15)+.009*Math.sin(4*x+v*18)
-    const band=25*a+3.8*Math.sin(a*2)+1.4*Math.sin(5*a-x)
-    const pore=(.5+.5*Math.sin(4.9*band+3*Math.sin(3*a)))**7
-    return 214+12*Math.sin(band)+7*Math.cos(6*a)+6*Math.sin(202*a)-26*pore+(rand()-.5)*16
-  })
+  const fibers=quarterSawn()
   const timber=(color,roughness=.49)=>mat(color,{map:fibers,bumpMap:fibers,bumpScale:.016,roughness})
   return {deck:timber(c.crystal?0xffda99:0xfbc785),trim:timber(0xffdc9f),rim:timber(c.crystal?0xbb623b:0x9d4d2c),
     dark:timber(0x502719),mid:timber(0x85432a),ink:mat(0x271811),water:mat(0x266a63,{roughness:.23})}
