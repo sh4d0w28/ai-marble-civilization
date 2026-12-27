@@ -1,0 +1,28 @@
+✔ grid dimensions, endpoints and overlaps (1.466042ms)
+✔ single rigid marble crosses straight (59.80725ms)
+✔ single rigid marble crosses left (24.272334ms)
+✔ single rigid marble crosses right (14.068ms)
+✔ single rigid marble crosses narrow (7.158542ms)
+✔ single rigid marble crosses long (6.513084ms)
+✔ single rigid marble crosses run (7.934041ms)
+✔ single rigid marble crosses tunnel (6.193291ms)
+✔ single rigid marble crosses bridge (6.976333ms)
+✔ single rigid marble crosses wide (6.470584ms)
+✔ single rigid marble crosses fork (6.8065ms)
+✔ single rigid marble crosses bend (8.548792ms)
+✔ single rigid marble crosses drop (3.309083ms)
+✔ single rigid marble crosses shaft (2.832ms)
+✔ single rigid marble crosses bowl (14.58425ms)
+✔ quality steps down after overload then returns only to selected ceiling (0.446584ms)
+✔ all colors share the two leading slots equally over a season (12.084875ms)
+✔ grow five times, reload each heat, keep points and recover the backup (4.938ms)
+✔ voided heats award nothing and repeated failures return to the starter (0.303458ms)
+✔ seeded construction holds at the cap and rebuilds once after heat twelve (209.213041ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 687.004292

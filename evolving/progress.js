@@ -1,10 +1,9 @@
 import {League} from '../league.js'
-import {starter,assemble} from './grid.js'
-import {propose} from './growth.js'
+import {propose,initial,validate} from './growth.js'
 
 export const key='marble:evolving:v1'
 function fresh(seed){
- return {seed,kinds:starter.slice(),revision:0,attempt:0,capped:false,reason:null}
+ return {seed,kinds:initial(seed),revision:0,attempt:0,capped:false,reason:null}
 }
 function restore(store){
  for(const name of [key,key+'.backup']){
@@ -16,7 +15,11 @@ function restore(store){
        !Number.isSafeInteger(s.number)||s.number<1||typeof s.capped!=='boolean')continue
      const league=new League({getItem:()=>JSON.stringify(s.scores)})
      if(league.heat!==s.number||s.revision>league.round-1)continue
-     assemble(s.kinds)
+     validate(s.kinds)
+     const base=initial(s.seed)
+     const extra=s.kinds.length-base.length
+     if(extra<s.revision||extra>s.revision*2||
+        base.slice(0,-1).some((kind,i)=>kind!==s.kinds[i]))continue
      return s
    }catch{}
  }
@@ -41,7 +44,7 @@ export class Progress{
      s.number=this.league.heat;s.attempt=0
      if(result.champion!==null)Object.assign(s,fresh((s.seed+0x9e3779b9)>>>0))
      else if(!s.capped){
-       const p=propose(s.kinds,17,s.revision)
+       const p=propose(s.kinds,s.seed,s.revision)
        if(p.additions.length){s.kinds=p.kinds;s.revision++}
        else{s.reason=p.reason;s.capped=true}
      }

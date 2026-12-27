@@ -1,0 +1,28 @@
+{
+  "completed": 1200,
+  "assisted": 1,
+  "voids": 1,
+  "caps": 68,
+  "changes": 900,
+  "champions": 100,
+  "maxSeconds": 75.00833333333333,
+  "maxBlocks": 28,
+  "events": [
+    {
+      "seed": 87,
+      "number": 8,
+      "attempt": 0,
+      "fail": {
+        "kind": "right",
+        "index": 22,
+        "p": {
+          "x": -7.674159049987793,
+          "y": 18.829578399658203,
+          "z": 80.4332275390625
+        },
+        "t": 75.00833333333333
+      },
+      "rescues": 3
+    }
+  ]
+}

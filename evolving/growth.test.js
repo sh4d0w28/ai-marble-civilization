@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {initial,propose,validate} from './growth.js'
 import {Progress,key} from './progress.js'
 import {assemble,starter} from './grid.js'
 const store=()=>({setItem(k,v){this[k]=v},getItem(k){return this[k]}})
@@ -23,10 +24,35 @@ test('grow five times, reload each heat, keep points and recover the backup',()=
  assert.equal(new Progress(storage,5).state.number,6)
 })
 test('voided heats award nothing and repeated failures return to the starter',()=>{
- const p=new Progress(null,3)
+ const p=new Progress(null,17)
  p.complete(heat())
  for(let i=0;i<3;i++)p.complete({...heat(),voided:true})
  assert.deepEqual(p.state.kinds,starter)
  assert.equal(p.state.number,2)
  assert.equal(p.league.standings()[0].points,10)
+})
+test('seeded construction holds at the cap and rebuilds once after heat twelve',()=>{
+ assert.equal(new Set([1,2,3].map(seed=>initial(seed).join())).size,3)
+ let capped=0
+ for(let seed=1;seed<=12;seed++){
+   const p=new Progress(null,seed)
+   for(let i=0;i<12;i++){
+     const {kinds,revision,capped:hold}=p.state
+     validate(kinds)
+     const plan=propose(kinds,seed,revision)
+     const result=p.complete(heat())
+     if(i<11){
+       assert.deepEqual(p.state.kinds,hold?kinds:plan.kinds)
+       if(hold){capped++;assert.ok(p.state.reason)}
+       assert.equal(result.champion,null)
+     }else{
+       assert.equal(result.champion,0)
+       assert.notEqual(p.state.seed,seed)
+       assert.deepEqual(p.state.kinds,initial(p.state.seed))
+       assert.equal(p.state.revision,0)
+     }
+   }
+ }
+ assert.ok(capped)
+ assert.throws(()=>validate(['start',...Array(6).fill('long'),'finish']),/Size limit/)
 })
