@@ -1,4 +1,4 @@
-import {verifyResume,ResumeError} from './resume.mjs'
+import {verifyResume,ResumeError,acceptResult} from './resume.mjs'
 import {measure} from './media.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
@@ -10,11 +10,14 @@ import {attach,startRecorder,stopRecorder,heartbeat} from './recorder.js'
 const id=process.argv[2],seconds=Number(process.argv[3]||120),drill=process.argv.includes('--drill')
 if(!/^M\d+(?:\.\d+)?-\d{8}T\d{6}Z$/.test(id)||!(seconds>0&&seconds<=86400))throw Error('Expected release ID and duration in seconds up to 86400')
 const root='deployment/'+id,port=5196,origin='http://127.0.0.1:'+port
-const dir='captures/host-'+(drill?'drill':'local')+'/'
+const light=process.argv.includes('--light-drill')
+if(light&&!drill)throw Error('Lightweight view is only for --drill')
+const dir='captures/host-'+(light?'light-'+Date.now():drill?'drill':'local')+'/'
 mkdirSync(dir,{recursive:true})
 execFileSync('shasum',['-a','256','-c','../site.sha256'],{cwd:root+'/site'})
 const assets=new Set(readFileSync(root+'/site.sha256','utf8').trim().split('\n').map(s=>s.split('  ')[1]))
-const state={id,standby:true,restarts:0,recoveries:[],clips:0}
+const fixture=light?await (await import('./drill-view.mjs')).drillViewer():null
+const state={id,light,standby:true,restarts:0,recoveries:[],clips:0}
 const server=createServer((req,res)=>{
  const url=new URL(req.url,origin)
  const name=url.pathname.slice(1)||'index.html'
@@ -29,7 +32,7 @@ const server=createServer((req,res)=>{
  }
  if(!assets.has(name)){res.writeHead(404).end();return}
  res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html')
- res.end(readFileSync(root+'/site/'+name))
+ res.end(light&&name.startsWith('assets/evolving-')?fixture:readFileSync(root+'/site/'+name))
 })
 await new Promise((done,fail)=>server.once('error',fail).listen(port,'127.0.0.1',done))
 console.log(origin+'/monitor')
@@ -53,9 +56,12 @@ function trim(){
 }
 let stop=false,browser,page,clip,lastWrite,segment,down,lastTime,stalled,session=0
 const save=dir+'progress.json'
+let checkpoint,fatal
 function commitHeat(s){
+ if(!acceptResult(checkpoint,s))return
  const data=JSON.stringify(s)
- writeFileSync(save+'.tmp',data);renameSync(save+'.tmp',save)
+ writeFileSync(save+'.tmp',data,{flush:true});renameSync(save+'.tmp',save)
+ checkpoint=s
  state.last=s.last
  log('heat',{seed:s.seed,next:s.number,result:s.last})
 }
@@ -68,10 +74,14 @@ async function rotate(){
 async function launch(){
  const generation=++session
  let verified=false
- browser=await chromium.launch({channel:'chrome',timeout:15000,args:['--enable-gpu','--use-angle=metal','--autoplay-policy=no-user-gesture-required']})
+ const executablePath=process.env.CHROME|| (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
+ browser=await chromium.launch({...(executablePath?{executablePath}:{channel:'chrome'}),timeout:15000,
+   args:[...(light?['--disable-gpu']:['--enable-gpu']),...(process.platform==='darwin'?['--use-angle=metal']:[]),'--autoplay-policy=no-user-gesture-required']})
  page=await browser.newPage({viewport:{width:405,height:720}})
  page.setDefaultTimeout(12000)
- await page.exposeFunction('commitHeat',s=>{if(verified&&session===generation)commitHeat(s)})
+ await page.exposeFunction('commitHeat',s=>{if(verified&&session===generation&&!fatal){
+   try{commitHeat(s)}catch(e){fatal=e}
+ }})
  await page.exposeFunction('writeChunk',s=>{
    if(session!==generation)return
    appendFileSync(clip,Buffer.from(s,'base64'));lastWrite=Date.now()
@@ -83,14 +93,16 @@ async function launch(){
    if(!Array.isArray(saved?.kinds))throw new ResumeError('Invalid checkpoint')
    state.last=saved.last
  }
+ checkpoint=saved
+ page.on('pageerror',e=>log('browser-error',{reason:e.message.slice(0,160)}))
  await page.addInitScript(attach,data)
- await page.goto(origin+'/?wood=evolving&quality=mobile&hud=0&updates=0')
+ await page.goto(origin+'/?wood=evolving&quality=mobile&hud=0&updates=0'+(light?'&seed=6&persist':''))
  await page.waitForSelector('body[data-ready=true]')
  const resumed=await timeout(page.evaluate(()=>window.evolving.status()))
  verifyResume(resumed,saved,id)
  verified=true
  log('ready',{release:id,seed:resumed.seed,number:resumed.number,revision:resumed.revision,attempt:resumed.attempt})
- await page.locator('canvas').click()
+ await page.evaluate(()=>document.querySelector('canvas').click())
  await page.waitForFunction(()=>window.feedAudio)
  await rotate()
  lastTime=-1;stalled=0
@@ -120,7 +132,8 @@ try{
    try{
      if(!browser)await launch()
      await sleep(1000)
-     if(schedule.length&&Date.now()>=schedule[0].at){
+     if(fatal)throw fatal
+     if(!down&&schedule.length&&Date.now()>=schedule[0].at){
        const {kind}=schedule.shift()
        down=Date.now();state.standby=true;log('inject',{kind})
        if(kind==='crash')await browser.close()
@@ -130,7 +143,16 @@ try{
      const h=await timeout(page.evaluate(heartbeat))
      if(h.time===lastTime)stalled++;else stalled=0
      lastTime=h.time
-     if(stalled>=3||h.audio!=='running'||h.encoder!=='recording'||Date.now()-lastWrite>5000)throw Error('Game, audio or recorder stopped')
+     if(h.encoder==='inactive'&&h.audio==='running'&&!stalled){
+       down??=Date.now();state.standby=true;state.restarts++
+       log('restart',{reason:'Recorder stopped',scope:'encoder'})
+       await closeRecorder();await rotate()
+       continue
+     }
+     if(stalled>=3)throw Error('Simulation stalled')
+     if(h.audio!=='running')throw Error('Audio context '+h.audio)
+     if(h.encoder!=='recording')throw Error('Encoder '+h.encoder)
+     if(Date.now()-lastWrite>5000)throw Error('No media chunks for five seconds')
      Object.assign(state,h)
      if(!stalled&&existsSync(clip)&&h.rms>0&&(!down||segment>=down)){
        if(down){
@@ -147,6 +169,7 @@ try{
      log('restart',{reason:e.message.slice(0,160)})
      await closeRecorder()
      await browser?.close().catch(()=>{});browser=null
+     if(fatal)throw fatal
      if(e instanceof ResumeError||state.restarts>20||String(e.message).includes('gigabyte'))throw e
      await sleep(500)
    }

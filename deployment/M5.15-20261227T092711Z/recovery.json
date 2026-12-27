@@ -1,0 +1,89 @@
+{
+  "release": "M5.15-20261227T092711Z",
+  "light": true,
+  "elapsed": 156.214,
+  "completed": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "next": 5,
+  "replayedStandings": true,
+  "recovered": [
+    {
+      "failure": "crash",
+      "ms": 8117,
+      "heat": 2
+    },
+    {
+      "failure": "freeze",
+      "ms": 12044,
+      "heat": 3
+    },
+    {
+      "failure": "encoder",
+      "ms": 2812,
+      "heat": 4
+    }
+  ],
+  "restarts": 3,
+  "segments": [
+    {
+      "date": "2026-12-27T09:33:56.746Z",
+      "event": "media",
+      "file": "game-1798364004332.webm",
+      "width": 180,
+      "height": 320,
+      "channels": 2,
+      "frames": 919,
+      "expected": 918,
+      "fps": 30.03,
+      "p95ms": 40,
+      "maxGapMs": 94,
+      "shortfallPercent": 0
+    },
+    {
+      "date": "2026-12-27T09:34:38.867Z",
+      "event": "media",
+      "file": "game-1798364041692.webm",
+      "width": 180,
+      "height": 320,
+      "channels": 2,
+      "frames": 969,
+      "expected": 969,
+      "fps": 29.989,
+      "p95ms": 37,
+      "maxGapMs": 103,
+      "shortfallPercent": 0
+    },
+    {
+      "date": "2026-12-27T09:35:14.196Z",
+      "event": "media",
+      "file": "game-1798364084022.webm",
+      "width": 180,
+      "height": 320,
+      "channels": 2,
+      "frames": 878,
+      "expected": 879,
+      "fps": 29.96,
+      "p95ms": 37,
+      "maxGapMs": 135,
+      "shortfallPercent": 0.114
+    },
+    {
+      "date": "2026-12-27T09:35:55.301Z",
+      "event": "media",
+      "file": "game-1798364114197.webm",
+      "width": 180,
+      "height": 320,
+      "channels": 2,
+      "frames": 1208,
+      "expected": 1208,
+      "fps": 30,
+      "p95ms": 35,
+      "maxGapMs": 81,
+      "shortfallPercent": 0
+    }
+  ]
+}

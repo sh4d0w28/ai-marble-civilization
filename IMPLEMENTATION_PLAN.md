@@ -31,7 +31,10 @@
 | M5.9 · Track variety | Round bumpers, banked shoulders, funnel and overhead pickup | Measure trajectories, passes and clearances, run 100 seasons | Engineering passed · published |
 | M5.10 · Finish and live updates | Suction audio, clear finish views and automatic viewer updates | Check eight pops, sightlines and two simulated deployments including recovery | Engineering passed · published |
 | M5.11 · Broadcast camera | Cut to close contests and improve contrast on wooden lanes | Check framing, position changes, wide view, finish priority and maple option | Engineering passed · published |
-| M5.12 · Equal branch paths and heavier glass | Two independent equal-length paths; natural, approximately 2× faster rolling | Matched physical pace, lane traversal, full seasons and browser checks | Physics and build checks passed · browser and deployment pending |
+| M5.12 · Equal branch paths and heavier glass | Two independent equal-length paths; natural, approximately 2× faster rolling | Matched physical pace, lane traversal, full seasons and browser checks | Published · original screenshot check timed out |
+| M5.13 · Dynamic branching | Varied approaches and a second split on the return leg | Seeded layouts and save migration | Published with M5.14 |
+| M5.14 · Asymmetric paths | Opposite obstacle order and Streamer mode | Physical traversal and browser update tests | Published |
+| M5.15 · Three-way junctions | Three channels and a shared exit in heat two | [Ten course seeds](deployment/M5.15-20261227T092711Z/trident.json) | Published |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Local recovery drill passed · 24-hour test pending |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Checklist ready · pilot pending |
 
@@ -182,7 +185,7 @@ The original M4 release used two rolling channels, air layers and stereo taps. M
 
 **Measured results** — [Marble Harbor](m5/README.md) earned 46,800 construction points and 100 landmarks across 1,200 synthetic heats. A separate 12-heat race simulation produced identical logs with and without the city. Chrome recovered a corrupt primary save, preserved the seed and finished the next heat with 78 total build points. The 25-second study export has 750 frames at 1080 × 1920. Older league saves can only supply construction history for retained results.
 
-## M5.1–M5.12 · Evolving Wooden World
+## M5.1–M5.15 · Evolving Wooden World
 
 [Feature request](marble-civilization-feature-request.md) · [Standalone viewer](https://stat.edushm.com/marble-civilization/?wood=evolving)
 
@@ -204,6 +207,10 @@ The original M4 release used two rolling channels, air layers and stereo taps. M
 11. Alternate the wide view with three short tracking perspectives on adjacent racers. Verify that camera selection preserves race timing and positions. Review indigo and maple under the same lighting and confirm that the finish camera takes over.
 
 12. Add a physical splitter, two cell-aligned paths of equal length, fall and comparable timing, and a merger; keep both routes connected when the course grows. Increase the physical pace approximately twofold while preserving scoring, containment and recovery. Compare matched heats on the prior layout and run complete seeded seasons on the new route.
+
+13. Vary the approach and insert a second complete two-lane junction by heat four. Preserve saved courses.
+14. Alternate the narrowing and rail button across the two lanes. Preserve audio, touch lock and fullscreen when a new release takes over.
+15. Split into three channels on even seeds. Verify all three routes on [seed 6](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=6) and check the next heat after restoring progress.
 
 ## M6 · Run unattended on the intended host
 

@@ -22,6 +22,7 @@ export function startRecorder(){
  window.finish=new Promise((resolve,reject)=>{
    let pending=Promise.resolve()
    recorder.ondataavailable=({data})=>{
+     if(!data.size)return
      pending=pending.then(()=>new Promise((done,fail)=>{
        const reader=new FileReader()
        reader.onload=()=>done(writeChunk(reader.result.split(',').at(-1)))
@@ -30,8 +31,10 @@ export function startRecorder(){
      }))
    }
    recorder.onerror=reject
-   recorder.onstop=()=>resolve(pending)
+   recorder.onstop=()=>{clearInterval(flush);resolve(pending)}
  })
+ // Request explicit delivery even across quiet sections between heats.
+ const flush=setInterval(()=>{if(recorder.state==="recording")recorder.requestData()},1500)
  recorder.start(1000)
 }
 export async function stopRecorder(){

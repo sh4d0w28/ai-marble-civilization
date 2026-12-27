@@ -5,7 +5,7 @@
 Use a local staging directory for the exact release, including `site` and `site.sha256`. The site is a build artifact excluded from Git. This prototype uses desktop Chrome, Node, Playwright, shasum and ffprobe. Its WebM recording is a local test feed. No network streaming credentials are used.
 
 ```sh
-node operations/host.mjs M5.5-20261227T020942Z 150 --drill
+node operations/host.mjs M5.15-20261227T092711Z 155 --drill
 ```
 
 Open [the monitor](http://127.0.0.1:5196/monitor) during the test. It binds to loopback only. The [standby view](http://127.0.0.1:5196/standby) is a separate source for the operator. The monitor flags a failure. A broadcast mixer still needs to switch to standby. The game recorder sees only the WebGL canvas and its Web Audio output. It never opens a microphone or desktop capture.
@@ -33,3 +33,19 @@ Pending channel authorization and M6 acceptance. No stream has been sent to YouT
 ## M6 checkpoint verification
 
 The local recorder pins the staged build with `updates=0` so a browser handoff cannot strand its canvas capture. Public viewers can still update between heats. Before accepting heat events, the supervisor compares the running release (when available), seed, next heat, attempt, revision and course layout with the staged release and saved checkpoint. A mismatch stops the rehearsal and preserves the checkpoint. Inspect the event log and restore the matching game build before retrying. Run `node --test operations/resume.test.js` to exercise checkpoint handling. The browser recovery drill and endurance run remain separate tests.
+
+
+## M6.0–3 local recovery
+
+- **M6.0** runs the staged viewer and checks its release before accepting results. Set CHROME to a specific browser executable if needed. The host can use system Chromium on Linux.
+- **M6.1** replaces a closed browser or frozen simulation and checks the saved state before recording resumes. An unfinished race restarts at the beginning of that heat.
+- **M6.2** starts a new recording segment when the encoder stops and the game and audio are healthy. A stalled game, silent audio context or missing recorder writes trigger a browser restart.
+- **M6.3** flushes each checkpoint before renaming it into place. Identical redeliveries are ignored. A skipped heat, unexpected attempt, invalid finish order or changed standings on a void stops the host. Each launch checks the release, heat, course, seed, revision, attempt and available score data.
+
+For a local diagnostic without GPU rendering run `node operations/host.mjs M5.15-20261227T092711Z 155 --drill --light-drill`. It uses seed 6, the source checkout's game logic, a separate timestamped capture directory and a 180 × 320 test canvas. Use the checkout corresponding to the staged release. This test does not measure the production WebGL output. The operator still controls the external standby scene. For production qualification use the packaged viewer without the light flag.
+
+Run `node operations/check-drill.mjs captures/host-drill` after a short drill, substituting its timestamped directory for a lightweight run. The checker reads the most recent complete session, verifies each injected recovery and reconciles the next heat against the checkpoint. For sessions starting at heat one it independently replays the results and compares the final standings. Preserve a copy of the capture directory before running a new test if you need historical checkpoints.
+
+The [M5.15 diagnostic](../deployment/M5.15-20261227T092711Z/recovery.json) uses the lightweight canvas. A forced browser closure left a truncated WebM tail that FFprobe could still read. Recovered recordings are separate files. A continuous public output through a failure remains unverified.
+
+The initial M5.15 light drill saw a fourth, unscheduled restart. The supervisor now reports failure causes separately, and the recorder requests periodic data flushes. In the repeat drill the only restarts were the three injected faults. Browser, simulation and encoder recovery took 8.117, 12.044 and 2.812 seconds respectively. Replaying the four completed heats independently matched the saved standings. A single repeat cannot rule out intermittent failures.
