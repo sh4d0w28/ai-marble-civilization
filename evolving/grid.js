@@ -1,3 +1,4 @@
+import {shapeBranch} from './asymmetry.js'
 import {funnel} from './funnel.js'
 // Coordinates in cells. Y is up. Sockets lie on half-cell centers.
 // Input height is quantized to 1/20 cell. Surface samples are shared by
@@ -105,6 +106,8 @@ export function assemble(kinds,L=10){
           buttons:id%2?[{p:laneRows[2].point(.365*sign,.075),r:.078*L,h:.184*L}]:[],
           side:sign,lanes:undefined}
       })
+      // M5.12 starts with a split immediately after the start. Keep its saved physics.
+      if(kinds[1]!=='splitter'&&kinds.slice(2,5).includes('splitter'))shapeBranch(block)
       block.buttons=block.lanes.flatMap(l=>l.buttons)
     }
     blocks.push(block)

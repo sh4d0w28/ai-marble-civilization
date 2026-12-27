@@ -1,5 +1,5 @@
 import {League} from '../league.js'
-import {propose,initial,legacyInitial,validate} from './growth.js'
+import {propose,initial,m512Initial,legacyInitial,validate} from './growth.js'
 
 export const key='marble:evolving:v1'
 export const newSeasonSeed=seed=>(seed+0x9e3779b9)>>>0
@@ -17,11 +17,15 @@ function restore(store){
      const league=new League({getItem:()=>JSON.stringify(s.scores)})
      if(league.heat!==s.number||s.revision>league.round-1)continue
      validate(s.kinds)
-     const base=s.kinds.includes('splitter')?initial(s.seed):legacyInitial(s.seed)
+     const base=s.kinds[1]==='splitter'?m512Initial(s.seed)
+       :s.kinds.includes('splitter')?initial(s.seed):legacyInitial(s.seed)
      // Finish an older course using its original footprint. The next
      // championship builds the new starter with the paddle wheel.
      if(!s.kinds.includes('splitter')&&s.kinds[8]==='straight')base[8]='straight'
-     const extra=s.kinds.length-base.length
+     // A complete splitter, two lane pairs and a merger are installed
+     // together in one revision. Count the group as one addition.
+     const extension=s.kinds.slice(base.length-1,-1)
+     const extra=extension.length-3*extension.filter(k=>k==='splitter').length
      if(extra<s.revision||extra>s.revision*2||
         base.slice(0,-1).some((kind,i)=>kind!==s.kinds[i]))continue
      return s

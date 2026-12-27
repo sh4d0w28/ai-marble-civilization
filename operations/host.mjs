@@ -1,3 +1,4 @@
+import {verifyResume,ResumeError} from './resume.mjs'
 import {measure} from './media.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
@@ -66,19 +67,29 @@ async function rotate(){
 }
 async function launch(){
  const generation=++session
+ let verified=false
  browser=await chromium.launch({channel:'chrome',timeout:15000,args:['--enable-gpu','--use-angle=metal','--autoplay-policy=no-user-gesture-required']})
  page=await browser.newPage({viewport:{width:405,height:720}})
  page.setDefaultTimeout(12000)
- await page.exposeFunction('commitHeat',s=>{if(session===generation)commitHeat(s)})
+ await page.exposeFunction('commitHeat',s=>{if(verified&&session===generation)commitHeat(s)})
  await page.exposeFunction('writeChunk',s=>{
    if(session!==generation)return
    appendFileSync(clip,Buffer.from(s,'base64'));lastWrite=Date.now()
  })
  const data=existsSync(save)?readFileSync(save,'utf8'):null
- if(data)state.last=JSON.parse(data).last
+ let saved
+ if(data!==null){
+   try{saved=JSON.parse(data)}catch{throw new ResumeError('Unreadable checkpoint')}
+   if(!Array.isArray(saved?.kinds))throw new ResumeError('Invalid checkpoint')
+   state.last=saved.last
+ }
  await page.addInitScript(attach,data)
- await page.goto(origin+'/?wood=evolving&quality=mobile&hud=0')
+ await page.goto(origin+'/?wood=evolving&quality=mobile&hud=0&updates=0')
  await page.waitForSelector('body[data-ready=true]')
+ const resumed=await timeout(page.evaluate(()=>window.evolving.status()))
+ verifyResume(resumed,saved,id)
+ verified=true
+ log('ready',{release:id,seed:resumed.seed,number:resumed.number,revision:resumed.revision,attempt:resumed.attempt})
  await page.locator('canvas').click()
  await page.waitForFunction(()=>window.feedAudio)
  await rotate()
@@ -136,7 +147,7 @@ try{
      log('restart',{reason:e.message.slice(0,160)})
      await closeRecorder()
      await browser?.close().catch(()=>{});browser=null
-     if(state.restarts>20||String(e.message).includes('gigabyte'))throw e
+     if(e instanceof ResumeError||state.restarts>20||String(e.message).includes('gigabyte'))throw e
      await sleep(500)
    }
  }

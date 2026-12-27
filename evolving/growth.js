@@ -8,11 +8,20 @@ export function legacyInitial(seed){
  if(seed%3===0)kinds.splice(10,2,'bridge')
  return kinds
 }
-export function initial(seed){
+export function m512Initial(seed){
  const kinds=starter.slice()
  if(seed%3===1)kinds.splice(11,2,'long','straight')
  if(seed%3===0)kinds.splice(11,2,'bridge')
  return kinds
+}
+// Keep six clear cells on each side of the turn for a complete junction.
+// Both sides of the turn include the same drop and rotating paddle wheel.
+const junction=['splitter','lanePair','lanePair','merger']
+const approaches=[['straight','narrow','straight'],['tunnel'],['straight'],['weave'],['straight','tunnel']]
+export function initial(seed){
+ const approach=approaches[seed%approaches.length]
+ const turn=seed%2?['left','drop','mill','left']:['right','mill','drop','right']
+ return ['start',...approach,...junction,'straight',...turn,'straight','finish']
 }
 export function propose(kinds,seed,revision){
  const rand=dice(seed^Math.imul(revision+1,2654435761))
@@ -31,6 +40,13 @@ export function propose(kinds,seed,revision){
    .sort((a,b)=>a.rank-b.rank).map(o=>o.kind)
  const candidates=[]
  if(!tail.includes('isle')&&tail.at(-1)==='straight')candidates.push(['isle'])
+ // A second complete two-lane section fits on the return leg. On some
+ // left-handed courses make room for a short approach before building it.
+ // Older championships retain their original growth rules.
+ if(tail.includes('isle')&&tail[1]!=='splitter'&&tail.filter(k=>k==='splitter').length===1){
+   if(tail.at(-1)==='isle'&&seed%4===3)candidates.push(['straight'])
+   candidates.push(junction)
+ }
  for(const k of choices){
    if(rand()<.42&&!turn(tail.at(-1))&&k!=='bowl')candidates.push([k,rand()<.5?'left':'right'])
    candidates.push([k])
@@ -43,14 +59,14 @@ export function propose(kinds,seed,revision){
    try{
      // Budget downhill travel, including the longer arc of a return.
      // Apply this to new proposals only so existing saves still load.
-     const costs={bowl:5,bend:2.4,mill:4,isle:4,fork:2.5,tunnel:2,weave:2.4}
+     const costs={splitter:2,merger:2,bowl:5,bend:2.4,mill:4,isle:4,fork:2.5,tunnel:2,weave:2.4}
      const added=next.slice(next.indexOf('isle'),-1)
      if(added.reduce((sum,k)=>sum+(costs[k]??1),0)>19.5){
        reason='Course duration limit'
        continue
      }
      validate(next)
-     return {kinds:next,additions}
+     return {kinds:next,additions:additions.slice()}
    }catch(e){reason=e.message}
  }
  return {kinds,additions:[],reason}

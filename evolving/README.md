@@ -4,6 +4,14 @@ Eight equal Rapier spheres race through maple channels at 120 simulation steps p
 
 The first season starts at seed 17. Use `&seed=87` for an isolated run. Each championship advances the seed, resets the course and starts a fresh twelve-heat standings table. New courses vary the far side of the starter and grow by one or two modules between finishes. When the available additions exceed the space or travel budget, growth pauses until the next season. The course stays within 7 by 13 cells and 28 physical running modules (both blocks in each lane pair count). The collision mesh, slopes, shared ports and wall surfaces all come from grid.js. Supports and trim are scenery.
 
+## M5.13–14 development build
+
+New championships choose from ten starting layouts. A second full split opens on the return leg by heat three or four. Each lane combines a curved narrowing and a bumper in opposite order. Seed 17 adds its second junction in heat three. A saved M5.12 season retains its original course until the championship ends.
+
+In the regular evolving viewer, choose sound, camera and quality, then press **Streamer mode**. The viewer keeps the race board, hides controls and ignores taps and M. Hold still for two seconds or press Escape to unlock. If fullscreen is unavailable the touch lock still works. The lock follows between-heat updates within the tab. A hard refresh requires re-entry. This button controls presentation only and does not connect to YouTube.
+
+Run `node --test --test-isolation=none evolving/*.test.js operations/resume.test.js` and `node evolving/streamer-browser.mjs` from the project root. Set CHROME to a Chromium executable if needed. The browser test substitutes a non-rendering view and advances the physics clock to exercise an update. Validate real rendering separately before broadcasting.
+
 ## M5.12 · Equal branch paths and heavier glass
 
 A 3 × 2 splitter guides marbles onto two separate paths; each path consumes two 1 × 1 running modules on the integer grid. The 3 × 2 merger rejoins them. Both routes have the same geometric length, height change, width and mirrored resilient buttons. A lane stage shares its timing gate across the two independent blocks, but the renderer and Rapier both use the real individual lane surface meshes. The foundation supports each path separately. Invalid or incomplete split–merge chains are rejected and the physical block count stays bounded. In-progress M5.11 layouts and standings remain readable; the next championship starts the new layout.

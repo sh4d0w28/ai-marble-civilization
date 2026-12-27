@@ -29,3 +29,7 @@ Pending channel authorization and M6 acceptance. No stream has been sent to YouT
 ## Rehearsal results
 
 [Two short drills](drills.json) on macOS used M5.5. In the first run the host committed heats 1, 2 and 3 once each, recovering in 3.814 seconds from browser closure, 8.448 seconds from a frozen simulation and 4.154 seconds from recorder shutdown. The shorter follow-up resumed at heat 4 after adding packet counts and removing the redundant capture rate limit. The deliberately closed browser left a truncated WebM tail. Partial clips can still contain decodable frames. The recorder produces separate files across a failure and the standby page is available to the operator. Continuous output during a failure remains unverified.
+
+## M6 checkpoint verification
+
+The local recorder pins the staged build with `updates=0` so a browser handoff cannot strand its canvas capture. Public viewers can still update between heats. Before accepting heat events, the supervisor compares the running release (when available), seed, next heat, attempt, revision and course layout with the staged release and saved checkpoint. A mismatch stops the rehearsal and preserves the checkpoint. Inspect the event log and restore the matching game build before retrying. Run `node --test operations/resume.test.js` to exercise checkpoint handling. The browser recovery drill and endurance run remain separate tests.

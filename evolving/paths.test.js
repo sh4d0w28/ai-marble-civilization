@@ -12,15 +12,21 @@ test('eight real trajectories rebound at buttons and descend through the throat'
  const race=new Race(layout,17,1,8)
  const inlet=layout.blocks.find(b=>b.kind==='drop')
  const mid=inlet.rows[inlet.rows.length>>1]
- const passed=new Set()
+ const passed=new Set(),previous=new Map()
  try{
    while(!race.done){
      race.tick()
      for(const a of race.balls){
        if(a.index!==inlet.id)continue
        const depth=inlet.input[1]-a.p.y/L
-       if(depth<.217||depth>.235)continue
-       assert.ok(Math.hypot(a.p.x/L-mid.x,a.p.z/L-mid.z)<.219-radius+.01)
+       // A fast marble can cross the entire throat between 120 Hz ticks.
+       // Interpolate its center at the final ring of the funnel mesh.
+       const before=previous.get(a.id)
+       previous.set(a.id,{depth,x:a.p.x,z:a.p.z})
+       if(!before||before.depth>=.222||depth<.222)continue
+       const t=(.222-before.depth)/(depth-before.depth)
+       const x=before.x+(a.p.x-before.x)*t,z=before.z+(a.p.z-before.z)*t
+       assert.ok(Math.hypot(x/L-mid.x,z/L-mid.z)<.219-radius+.01)
        passed.add(a.id)
      }
    }

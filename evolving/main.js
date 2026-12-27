@@ -8,6 +8,7 @@ import {rebuildAt,releaseAt} from './return.js'
 import {Battles} from './battles.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
+import {streamer} from './streamer.js'
 import {release,updates,handoff} from './updates.js'
 import {hit,rolling,toggle,audioSession,restoreAudio} from '../m4/audio.js'
 
@@ -42,9 +43,11 @@ tools.style.display=clean?'none':'flex'
 document.body.classList.add('wood')
 document.title='Evolving Wood • Marble Civilization'
 canvas.setAttribute('aria-label','Growing wooden marble race')
-let hideControls
+const host=handoff?parent:window
+const streaming=()=>host.document.documentElement.dataset.marbleStream==='on'
+let hideControls,disposeStream
 function controls(){
- if(clean||manual)return
+ if(clean||manual||streaming())return
  tools.style.display='flex'
  clearTimeout(hideControls)
  hideControls=setTimeout(()=>{if(!tools.contains(document.activeElement))tools.style.display='none'},4500)
@@ -55,8 +58,8 @@ camera.onblur=menu.onblur=controls
 controls()
 const sound=document.querySelector('#sound')
 sound.hidden=manual||clean
-canvas.onclick=toggle
-const keydown=e=>{if(!e.repeat&&e.code==='KeyM')toggle()}
+canvas.onclick=()=>{if(!streaming())toggle()}
+const keydown=e=>{if(!streaming()&&!e.repeat&&e.code==='KeyM')toggle()}
 window.addEventListener('keydown',keydown)
 async function start(){
  await R.init()
@@ -109,6 +112,7 @@ async function start(){
        if(reset>=releaseAt){
          if(updater?.commit(audioSession(),quality.choice)){
            retired=true
+           disposeStream?.()
            window.removeEventListener('keydown',keydown)
            clearTimeout(hideControls)
            race.free();waiting.free()
@@ -145,7 +149,7 @@ async function start(){
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
    if(!stats.hidden)stats.textContent+='\np95 '+p95+' ms · '+missed+' missed · rev '+revision
  }
- const status=()=>({release,camera:camera.value,shot:view.battle??null,phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({release,streaming:streaming(),scores:next.scores,camera:camera.value,shot:view.battle??null,phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
  window.evolving=manual?{advance,status}:{status}
  if(!manual){
@@ -177,6 +181,7 @@ async function start(){
    }
    const play=session=>{
      restoreAudio(session)
+     if(!clean)disposeStream=streamer({host,tools,stats,sound,controls})
      if(release&&params.get('updates')!=='0')updater=updates()
      requestAnimationFrame(frame)
    }
