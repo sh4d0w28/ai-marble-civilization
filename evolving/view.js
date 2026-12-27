@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {Director} from './camera.js'
 import {box,put,disk,hoop,shadowMap} from '../m4/labyrinth-stage.js'
 import {quarterSawn,bakeContact} from '../m4/finish.js'
 import {studio,finishPass} from '../m1/studio.js'
@@ -67,6 +68,7 @@ function dispose(object){
  object.traverse(o=>{
    if(o.geometry)resources.add(o.geometry)
    if(o.material)resources.add(o.material)
+   if(o.material?.map)resources.add(o.material.map)
  })
  for(const r of resources)r.dispose()
 }
@@ -84,6 +86,9 @@ export class View{
    r.shadowMap.enabled=grain>512
    r.shadowMap.type=T.PCFShadowMap
    const post=this.post=finishPass(r,width,height,aa>0)
+   // Supersample the static table once for magnified shots.
+   const scale=grain<=512?1:aa?1.75:1.5
+   post.bg.setSize(Math.round(width*scale),Math.round(height*scale))
    post.frame.samples=Math.min(aa,r.capabilities.maxSamples)
    const scene=this.scene=new T.Scene(),live=this.live=new T.Scene()
    const sun=this.sun=new T.DirectionalLight(0xffedd7,2.16)
@@ -144,6 +149,7 @@ export class View{
      return true
    },{},grain>512)
    live.traverse(o=>{if(o.material?.uniforms?.pigment)o.visible=false})
+   this.director=new Director(camera,live,L)
    this.shade=grain>512?bakeContact(r,post,camera):null
    this.bake()
  }
@@ -152,7 +158,6 @@ export class View{
    this.renderer.render(this.scene,this.camera)
    if(this.shade){
      this.shade()
-     this.contactTarget=this.renderer.getRenderTarget()
    }
  }
  assemble(count,t){
@@ -166,16 +171,15 @@ export class View{
    })
    this.bake()
  }
- draw(race){
+ draw(race,time,reset){
    const {renderer,post}=this
    this.roll(race)
    renderer.setRenderTarget(post.frame)
-   renderer.render(this.live,this.camera);post.show(race.time)
+   renderer.render(this.live,this.director.follow(race,time,reset));post.show(time)
  }
  clear(){
    if(!this.post)return
    this.frame=null
-   this.contactTarget?.dispose();this.contactTarget=null
    this.sun.shadow.dispose()
    for(const o of [this.live,this.scene])dispose(o)
    this.post.bg.dispose();this.post.frame.dispose();this.map.dispose();this.patch.dispose()

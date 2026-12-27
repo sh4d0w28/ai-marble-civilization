@@ -72,8 +72,10 @@ export function bakeContact(renderer,post,camera){
   const plane=new T.Mesh(post.backdrop.geometry,mat)
   plane.frustumCulled=false
   post.backdrop.material.uniforms.colorMap.value=target.texture
-  return ()=>{
+  function bake(){
     renderer.setRenderTarget(target)
     renderer.render(plane,camera)
   }
+  bake.dispose=()=>{target.dispose();mat.dispose()}
+  return bake
 }

@@ -110,7 +110,7 @@ export function finishPass(renderer,width,height,rich){
     `
   })
   scene.add(new T.Mesh(new T.PlaneGeometry(2,2),shader))
-  return {bg,frame,backdrop,show(time=null){
+  return {bg,frame,backdrop,dispose(){shader.dispose();scene.children[0].geometry.dispose()},show(time=null){
     shader.uniforms.daylight.value=time===null?0:Math.sin(time*Math.PI/180)
     renderer.setRenderTarget(null)
     renderer.render(scene,lens)

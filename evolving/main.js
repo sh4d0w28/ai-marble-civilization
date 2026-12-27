@@ -22,6 +22,17 @@ label.hidden=menu.hidden=clean
 document.body.classList.add('wood')
 document.title='Evolving Wood • Marble Civilization'
 canvas.setAttribute('aria-label','Growing wooden marble race')
+let hideControls
+function controls(){
+ if(clean||manual)return
+ menu.hidden=false
+ clearTimeout(hideControls)
+ hideControls=setTimeout(()=>{if(document.activeElement!==menu)menu.hidden=true},4500)
+}
+main.addEventListener('pointerdown',controls)
+main.addEventListener('pointermove',controls)
+menu.onblur=controls
+controls()
 const sound=document.querySelector('#sound')
 sound.hidden=manual||clean
 canvas.onclick=toggle
@@ -40,7 +51,9 @@ async function start(){
  const results=make('div','bottom:12%;left:6%;padding:3% 4%;border-left:3px solid #f4c585;border-radius:5px;background:#1d100be6;white-space:pre;font:500 3.65cqw "IBM Plex Mono",monospace')
  let standings=null
  let race,building=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
+ let taps=0,missed=0,framesTotal=0,p95=0,periods=[]
  function begin(){
+   taps=0
    if(building)view.assemble(building,1)
    building=0
    race?.free()
@@ -69,10 +82,15 @@ async function start(){
      }
    }
    if(!manual){
-     rolling(race.balls.reduce((sum,a)=>sum+a.speed,0)/4)
+     const audioBalls=race.balls.map(a=>({speed:a.speed*.34,p:{x:view.director.pan(a.p)},hidden:a.finish!==null}))
+     rolling(audioBalls.reduce((sum,a)=>sum+a.speed,0)/4,audioBalls,time)
+     if(building&&taps<2&&reset>=300+78*taps)hit('wood',taps++,.26,false,.32,0)
      while(cursor<race.events.length){
        const e=race.events[cursor++]
-       if(e.kind!=='rescue')hit('wood',e.id,.15,false,.32)
+       if(e.kind!=='rescue'){
+         const a=race.balls.find(a=>a.id===e.id)
+         hit('wood',e.id,.13,false,.24,view.director.pan(a.p))
+       }
      }
    }
    label.textContent='WOODWORKS  /  '+(1+Math.floor((number-1)/12))+'    HEAT '+((number-1)%12+1)+'/12    '+layout.blocks.length+' BLOCKS'
@@ -87,21 +105,34 @@ async function start(){
    }
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
    if(building)view.assemble(building,(reset-240)/216)
-   view.draw(race)
+   if(!stats.hidden)stats.textContent+='\np95 '+p95+' ms · '+missed+' missed · rev '+revision
+   view.draw(race,ticks*dt,reset)
  }
- const status=()=>({time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
- if(manual)window.evolving={advance,status}
- else{
+ window.evolving=manual?{advance,status}:{status}
+ if(!manual){
    let last=0,next=0,time=0
    function frame(now){
      if(now>=next-1){
        const ms=last?now-last:0;last=now
        const step=1000/quality.profile.fps
-       next=next+step>now?next+step:now+step
+       // Count deadlines skipped entirely, allowing vsync jitter within a slot.
+       const skipped=next?Math.max(0,Math.floor((now-next+1)/step)):0
+       next=next?next+(1+skipped)*step:now+step
        time+=Math.min(.18,ms/1000)
+       if(ms>0){
+         framesTotal++
+         missed+=skipped
+         periods.push(ms)
+         if(elapsed+ms>=1000){
+           periods.sort((a,b)=>a-b)
+           p95=Math.round(periods[Math.floor(.95*periods.length)]*10)/10
+           periods=[]
+         }
+       }
        frames++;elapsed+=ms
-       if(elapsed>1000){fps=Math.round(1000*frames/elapsed);elapsed=frames=0}
+       if(elapsed>=1000){fps=Math.round(1000*frames/elapsed);elapsed=frames=0}
        quality.sample(ms)
        advance(time)
      }

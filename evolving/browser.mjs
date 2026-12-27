@@ -40,6 +40,14 @@ try{
  assert.ok(resumed.revision>=after.revision)
  assert.deepEqual(resumed.layout.slice(0,after.layout.length-1),after.layout.slice(0,-1))
  console.log('resumed',resumed.number,resumed.revision)
+ const samples=[]
+ for(const time of [0,500,1100,1650]){
+   const s=await draw(time)
+   samples.push([s.number,s.seed,s.revision,s.layout.length,s.resources.textures,s.resources.geometries])
+ }
+ console.log('resource samples',JSON.stringify(samples))
+ assert.ok(new Set(samples.map(s=>s[1])).size>=3)
+ assert.ok(samples.every(s=>s[4]<32 && s[5]<1200))
  await p.goto(url+'?wood=evolving&debug=1')
  await ready()
  await p.tap('#sound')

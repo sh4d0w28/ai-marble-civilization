@@ -24,7 +24,7 @@
 | M5.2 · Modular racing | Eight rigid marbles, passing, split and merge | 2,000 seeded heats | Engineering passed · published |
 | M5.3 · Construction | Validated additions and assembly animation | Five expansions and reload | Engineering passed · published |
 | M5.4 · Evolution | Seeded seasons, bounded growth and rebuild | 100 seasons | Engineering passed · published |
-| M5.5 · Mobile presentation | Adaptive portrait camera, sound and diagnostics | Frame times and endurance report | Planned |
+| M5.5 · Mobile presentation | Adaptive portrait camera, sound and diagnostics | Frame times and endurance report | Desktop checks passed · published · P30 Pro pending |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Planned |
 
