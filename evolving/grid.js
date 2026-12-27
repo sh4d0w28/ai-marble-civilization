@@ -15,7 +15,7 @@ export const directions=[[0,1],[1,0],[0,-1],[-1,0]]
 export const radius=.079
 const pi=Math.PI
 function local(kind,t,w,d){
-  const h=kind==='narrow'?.205:.39
+  const h=kind==='narrow'?.39-.185*Math.sin(pi*t)**2:.39
   if(kind==='left'||kind==='right'||kind==='bend'){
     const sign=kind==='right'?-1:1,r=w-.5,a=pi*t/2
     return [.5+sign*r*(1-Math.cos(a)),r*Math.sin(a),sign*Math.sin(a),Math.cos(a),h,0]
@@ -65,7 +65,7 @@ export function assemble(kinds,L=10){
       cells.add(key)
     }
     const input=[x,y,z,dir]
-    const n=turn?kind==='bowl'?48:20:w===3?48:w===2?32:fall>.4?16:4
+    const n=turn?kind==='bowl'?48:20:w===3?48:w===2?32:kind==='narrow'?16:fall>.4?16:4
     const rows=Array.from({length:n+1},(_,i)=>{
       const t=i/n,[u,v,a,b,width,split]=local(kind,t,w,d)
       const norm=Math.hypot(a,b)

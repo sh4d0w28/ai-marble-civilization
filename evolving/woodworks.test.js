@@ -39,9 +39,10 @@ test('a slow physical mill and guided island pass eight marbles and log real con
 test('growth guarantees an early diverter and avoids chains of extension straights',()=>{
  let plain=0,count=0
  for(let seed=1;seed<=100;seed++){
-   let kinds=initial(seed)
+   const seen=[];let kinds=initial(seed)
    for(let i=0;i<11;i++){
-     const p=propose(kinds,seed,i)
+     const p=propose(kinds,seed,i,seen)
+     seen.push(kinds.join(','))
      if(!i)assert.equal(p.additions[0],seed%2===0?'trident':'isle')
      if(!p.additions.length)break
      assert.ok(!p.kinds.join(',').includes('straight,straight'))

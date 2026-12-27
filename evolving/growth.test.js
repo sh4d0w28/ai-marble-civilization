@@ -32,29 +32,33 @@ test('voided heats award nothing and repeated failures return to the starter',()
  assert.equal(p.state.number,2)
  assert.equal(p.league.standings()[0].points,10)
 })
-test('seeded construction holds at the cap and rebuilds once after heat twelve',()=>{
- assert.equal(new Set([1,2,3].map(seed=>initial(seed).join())).size,3)
- let capped=0
- for(let seed=1;seed<=12;seed++){
-   const p=new Progress(null,seed)
+test('twelve distinct, reloadable tracks per season even after running out of room',()=>{
+ for(let seed=1;seed<=40;seed++){
+   let p=new Progress(null,seed)
+   const tracks=new Set()
    for(let i=0;i<12;i++){
-     const {kinds,revision,capped:hold}=p.state
+     const {kinds,revision}=p.state
      validate(kinds)
-     const plan=propose(kinds,seed,revision)
+     assert.equal(revision,i)
+     tracks.add(kinds.join(','))
      const result=p.complete(heat())
+     const resumed=new Progress(null,123,JSON.stringify(p.state))
+     assert.deepEqual(resumed.state,JSON.parse(JSON.stringify(p.state)))
+     p=resumed
      if(i<11){
-       assert.deepEqual(p.state.kinds,hold?kinds:plan.kinds)
-       if(hold){capped++;assert.ok(p.state.reason)}
        assert.equal(result.champion,null)
+       assert.equal(p.state.capped,false)
+       assert.equal(p.league.standings().reduce((sum,s)=>sum+s.points,0),39*(i+1))
      }else{
        assert.equal(result.champion,0)
        assert.notEqual(p.state.seed,seed)
        assert.deepEqual(p.state.kinds,initial(p.state.seed))
        assert.equal(p.state.revision,0)
+       assert.deepEqual(p.state.seen,[])
      }
    }
+   assert.equal(tracks.size,12,'seed '+seed)
  }
- assert.ok(capped)
  assert.throws(()=>validate(['start',...Array(6).fill('long'),'finish']),/Size limit/)
 })
 
@@ -87,4 +91,22 @@ test('seeded starts and return junctions vary without broken branches',()=>{
  }
  assert.ok(positions.size>=5)
  assert.equal(directions.size,2)
+})
+
+test('resume an already capped M5.15 save without discarding points or the championship',()=>{
+ const p=new Progress(null,6)
+ for(let i=0;i<5;i++)p.complete(heat())
+ const s=p.state
+ const before=[...initial(6).slice(0,-1),'trident','splitter','lanePair','lanePair','merger','left','finish']
+ Object.assign(s,{kinds:before,revision:3,capped:true,reason:'Overlap 19 -5,2,0'})
+ delete s.seen
+ delete s.rebuilt
+ const game=new Progress(null,0,JSON.stringify(s))
+ assert.equal(game.state.number,6)
+ game.complete(heat())
+ assert.notDeepEqual(game.state.kinds,before)
+ assert.equal(game.state.capped,false)
+ assert.equal(game.state.reason,null)
+ assert.equal(game.league.standings()[0].points,60)
+ assert.equal(new Progress(null,0,JSON.stringify(game.state)).state.number,7)
 })

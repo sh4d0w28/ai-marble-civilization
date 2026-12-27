@@ -77,7 +77,7 @@ test('the lift keeps all eight spheres below the lowest part of the wooden carri
 test('finish camera clears the rail edges, blocks and lift on 100 growing layouts',()=>{
  const angles=new Set()
  for(let seed=1;seed<=100;seed++){
-   let kinds=initial(seed)
+   const seen=[];let kinds=initial(seed)
    for(let i=0;i<12;i++){
      const layout=assemble(kinds)
      const {stripe,forward,dock,shot}=station(layout)
@@ -97,7 +97,8 @@ test('finish camera clears the rail edges, blocks and lift on 100 growing layout
            Math.min(p.z,q.z)>z+d||Math.max(p.z,q.z)<z)
        }
      }
-     const next=propose(kinds,seed,i)
+     const next=propose(kinds,seed,i,seen)
+     seen.push(kinds.join(','))
      if(!next.additions.length)break
      kinds=next.kinds
    }

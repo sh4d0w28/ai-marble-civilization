@@ -39,3 +39,11 @@ test('all colors share the two leading slots equally over a season',async()=>{
    assert.deepEqual(starts,Array(8).fill(3))
  }
 })
+
+test('the narrow piece meets the adjoining rails without an open edge',()=>{
+ const {blocks}=assemble(['start','narrow','finish'])
+ const {rows}=blocks[1]
+ assert.equal(rows[0].width,blocks[0].rows.at(-1).width)
+ assert.equal(rows.at(-1).width,blocks[2].rows[0].width)
+ assert.ok(rows[rows.length>>1].width<.21)
+})

@@ -4,7 +4,7 @@ import {propose,initial,m512Initial,legacyInitial,validate} from './growth.js'
 export const key='marble:evolving:v1'
 export const newSeasonSeed=seed=>(seed+0x9e3779b9)>>>0
 function fresh(seed){
- return {seed,kinds:initial(seed),revision:0,attempt:0,capped:false,reason:null}
+ return {seed,kinds:initial(seed),revision:0,attempt:0,capped:false,reason:null,seen:[],rebuilt:false}
 }
 function restore(store){
  for(const name of [key,key+'.backup']){
@@ -26,7 +26,10 @@ function restore(store){
      // together in one revision. Count the group as one addition.
      const extension=s.kinds.slice(base.length-1,-1)
      const extra=extension.length-3*extension.filter(k=>k==='splitter').length
-     if(extra<s.revision||extra>s.revision*2||
+     if(s.seen!==undefined&&(!Array.isArray(s.seen)||s.seen.length>s.revision||
+        s.seen.some(v=>typeof v!=='string'||v.length>320)))continue
+     const remodel=s.rebuilt===true&&s.seen?.length&&extension.filter(k=>k==='merger').length===1
+     if((!remodel&&extra<s.revision)||extra>s.revision*2||
         base.slice(0,-1).some((kind,i)=>kind!==s.kinds[i]))continue
      return s
    }catch{}
@@ -52,9 +55,14 @@ export class Progress{
      result=this.league.record(race.places)
      s.number=this.league.heat;s.attempt=0
      if(result.champion!==null)Object.assign(s,fresh(newSeasonSeed(s.seed)))
-     else if(!s.capped){
-       const p=propose(s.kinds,s.seed,s.revision)
-       if(p.additions.length){s.kinds=p.kinds;s.revision++}
+     else if(!s.capped||s.reason!=='Reverted after three voids'){
+       const seen=s.seen??=[]
+       const p=propose(s.kinds,s.seed,s.revision,seen)
+       if(p.additions.length){
+         seen.push(s.kinds.join(','))
+         if(p.rebuilt)s.rebuilt=true
+         s.kinds=p.kinds;s.revision++;s.capped=false;s.reason=null
+       }
        else{s.reason=p.reason;s.capped=true}
      }
    }

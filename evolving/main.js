@@ -105,7 +105,10 @@ async function start(){
      }else{
        reset++
        if(reset===rebuildAt&&layout.kinds!==next.kinds){
-         building=next.revision?next.kinds.length-layout.kinds.length+1:next.kinds.length
+         // A replacement can be shorter or the same length. Animate
+         // from the first changed socket, including the new finish.
+         const first=next.revision?next.kinds.findIndex((kind,i)=>kind!==layout.kinds[i]):0
+         building=first<0?0:next.kinds.length-first
          layout=waiting.layout
          view.setup(layout,quality.profile)
        }

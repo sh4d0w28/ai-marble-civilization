@@ -23,7 +23,14 @@ export function initial(seed){
  const turn=seed%2?['left','drop','mill','left']:['right','mill','drop','right']
  return ['start',...approach,...junction,'straight',...turn,'straight','finish']
 }
-export function propose(kinds,seed,revision){
+const costs={splitter:2,merger:2,bowl:5,bend:2.4,mill:4,trident:4,isle:4,fork:2.5,tunnel:2,weave:2.4}
+function checkProposal(next){
+ const added=next.slice(next.findIndex(k=>k==='isle'||k==='trident'),-1)
+ if(added.reduce((sum,k)=>sum+(costs[k]??1),0)>19.5)throw Error('Course duration limit')
+ validate(next)
+}
+
+export function propose(kinds,seed,revision,seen=[]){
  const rand=dice(seed^Math.imul(revision+1,2654435761))
  // Try each shape once. Start with the guided split while there is room
  // for its 3x3 footprint, then alternate bends and wider features.
@@ -61,15 +68,36 @@ export function propose(kinds,seed,revision){
    try{
      // Budget downhill travel, including the longer arc of a return.
      // Apply this to new proposals only so existing saves still load.
-     const costs={splitter:2,merger:2,bowl:5,bend:2.4,mill:4,trident:4,isle:4,fork:2.5,tunnel:2,weave:2.4}
-     const added=next.slice(next.findIndex(k=>k==='isle'||k==='trident'),-1)
-     if(added.reduce((sum,k)=>sum+(costs[k]??1),0)>19.5){
-       reason='Course duration limit'
-       continue
-     }
-     validate(next)
+     if(seen.includes(next.join(',')))continue
+     checkProposal(next)
      return {kinds:next,additions:additions.slice()}
    }catch(e){reason=e.message}
+ }
+ // A boxed-in finish is not a season limit. Keep the two complete
+ // junctions and reroute the run-out after the last merger. Switch the
+ // middle diverter as well when its alternative fits the same footprint.
+ if(modern&&diverter&&tail.filter(k=>k==='merger').length===2){
+   const cut=tail.lastIndexOf('merger')+1
+   const turnOut=seed%2?'left':'right',turnIn=turnOut==='left'?'right':'left'
+   const routes=[]
+   for(const middle of ['straight','tunnel']){
+     for(const end of [[],[turnOut],[turnOut,'straight'],[turnOut,turnIn],[turnOut,turnOut]]){
+       routes.push([turnOut,middle,...end])
+     }
+   }
+   routes.push([turnOut],[turnIn],['straight'],[turnOut,'fork'],[turnOut,'weave'])
+   const offset=Math.floor(rand()*routes.length)
+   const ordered=routes.slice(offset).concat(routes.slice(0,offset))
+   for(const change of [true,false]){
+     const prefix=tail.slice(0,cut)
+     if(change)prefix[prefix.indexOf(diverter)]=diverter==='isle'?'trident':'isle'
+     for(const route of ordered){
+       const next=[...prefix,...route,'finish']
+       if(next.join(',')===kinds.join(',')||seen.includes(next.join(',')))continue
+       try{checkProposal(next)}catch{continue}
+       return {kinds:next,additions:route,rebuilt:true}
+     }
+   }
  }
  return {kinds,additions:[],reason}
 }

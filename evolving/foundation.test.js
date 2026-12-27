@@ -36,10 +36,11 @@ test('all running modules have an in-grid supporting path, independent of cell s
 })
 test('100 evolving seeds keep the starter wall fixed and bridge the open bays',()=>{
  for(let seed=1;seed<=100;seed++){
-   let kinds=initial(seed)
+   const seen=[];let kinds=initial(seed)
    const start=verify(assemble(kinds).blocks).filter(p=>p.owner<=9)
    for(let i=0;i<11;i++){
-     const p=propose(kinds,seed,i)
+     const p=propose(kinds,seed,i,seen)
+     seen.push(kinds.join(','))
      if(!p.additions.length)break
      kinds=p.kinds
      const piers=verify(assemble(kinds).blocks)
