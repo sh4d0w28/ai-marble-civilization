@@ -95,6 +95,11 @@ export class Race{
       a.speed=Math.hypot(v.x,v.y,v.z)
       const block=blocks[a.index],row=block.rows.at(-1)
       const remaining=(row.x-p.x/L)*row.dx+(row.z-p.z/L)*row.dz
+      if(block.kind==='trident'&&a.routes[a.index]===undefined&&remaining<=1.5){
+        const mid=block.rows[block.rows.length>>1]
+        const side=(p.x/L-mid.x)*mid.dz-(p.z/L-mid.z)*mid.dx
+        a.routes[a.index]=Math.abs(side)<mid.inner?0:Math.sign(side)
+      }
       if((block.kind==='fork'||block.kind==='isle')&&!a.routes[a.index]&&remaining<(block.kind==='fork'?1:1.5)){
         const mid=block.rows[block.rows.length>>1]
         a.routes[a.index]=((p.x/L-mid.x)*mid.dz-(p.z/L-mid.z)*mid.dx)>0?1:-1

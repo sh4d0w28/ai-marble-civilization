@@ -4,7 +4,9 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
-## M5.1–M5.12 · Evolving Wooden World
+## M5.1–M5.15 · Evolving Wooden World
+
+[Open the three-way course](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=6). Watch heat two for the three channels and heat three for the second full split. Seeded viewing leaves saved progress alone. To prepare the browser for capture, enable sound and press **Streamer mode**. Hold for two seconds or press Escape to unlock. This does not start a YouTube broadcast.
 
 [Open the new track](https://stat.edushm.com/marble-civilization/?wood=evolving) or use [local development](http://127.0.0.1:5179/evolving/). Select Auto, Battery, Mobile, High or Ultra. Add `&debug=1` for measurements or `&hud=0` for a clean feed. Tap the track to toggle audio. See the [feature brief](marble-civilization-feature-request.md).
 

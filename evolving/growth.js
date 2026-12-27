@@ -39,12 +39,14 @@ export function propose(kinds,seed,revision){
    .map(([k,weight])=>({kind:k,rank:-Math.log(1-rand())/weight}))
    .sort((a,b)=>a.rank-b.rank).map(o=>o.kind)
  const candidates=[]
- if(!tail.includes('isle')&&tail.at(-1)==='straight')candidates.push(['isle'])
+ const diverter=tail.find(k=>k==='isle'||k==='trident')
+ const modern=tail[1]!=='splitter'&&tail.includes('splitter')
+ if(!diverter&&tail.at(-1)==='straight')candidates.push([modern&&seed%2===0?'trident':'isle'])
  // A second complete two-lane section fits on the return leg. On some
  // left-handed courses make room for a short approach before building it.
  // Older championships retain their original growth rules.
- if(tail.includes('isle')&&tail[1]!=='splitter'&&tail.filter(k=>k==='splitter').length===1){
-   if(tail.at(-1)==='isle'&&seed%4===3)candidates.push(['straight'])
+ if(diverter&&modern&&tail.filter(k=>k==='splitter').length===1){
+   if(tail.at(-1)===diverter&&seed%4===3)candidates.push(['straight'])
    candidates.push(junction)
  }
  for(const k of choices){
@@ -59,8 +61,8 @@ export function propose(kinds,seed,revision){
    try{
      // Budget downhill travel, including the longer arc of a return.
      // Apply this to new proposals only so existing saves still load.
-     const costs={splitter:2,merger:2,bowl:5,bend:2.4,mill:4,isle:4,fork:2.5,tunnel:2,weave:2.4}
-     const added=next.slice(next.indexOf('isle'),-1)
+     const costs={splitter:2,merger:2,bowl:5,bend:2.4,mill:4,trident:4,isle:4,fork:2.5,tunnel:2,weave:2.4}
+     const added=next.slice(next.findIndex(k=>k==='isle'||k==='trident'),-1)
      if(added.reduce((sum,k)=>sum+(costs[k]??1),0)>19.5){
        reason='Course duration limit'
        continue
@@ -85,6 +87,9 @@ export function validate(kinds){
     const key=[x+b.origin[0],z+b.origin[2]].join()
     if(columns.has(key))throw Error('Support conflict')
     columns.add(key)
+  }
+  for(const b of blocks)if(b.kind==='trident'){
+    for(const r of b.rows)if(r.inner!==undefined&&(r.inner*2<.3||r.width-r.outer<.3))throw Error('Three-way clearance')
   }
   foundation(blocks)
 }

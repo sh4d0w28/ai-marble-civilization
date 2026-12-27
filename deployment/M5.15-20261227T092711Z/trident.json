@@ -1,0 +1,102 @@
+[
+  {
+    "seed": 2,
+    "counts": [
+      2,
+      6,
+      0
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 4,
+    "counts": [
+      0,
+      0,
+      8
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 6,
+    "counts": [
+      2,
+      5,
+      1
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 8,
+    "counts": [
+      0,
+      7,
+      1
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 10,
+    "counts": [
+      0,
+      2,
+      6
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 12,
+    "counts": [
+      3,
+      5,
+      0
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 14,
+    "counts": [
+      0,
+      1,
+      7
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 16,
+    "counts": [
+      2,
+      6,
+      0
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 18,
+    "counts": [
+      1,
+      7,
+      0
+    ],
+    "finished": 8,
+    "rescues": 0
+  },
+  {
+    "seed": 20,
+    "counts": [
+      0,
+      2,
+      6
+    ],
+    "finished": 8,
+    "rescues": 0
+  }
+]

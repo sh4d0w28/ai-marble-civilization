@@ -42,7 +42,7 @@ test('growth guarantees an early diverter and avoids chains of extension straigh
    let kinds=initial(seed)
    for(let i=0;i<11;i++){
      const p=propose(kinds,seed,i)
-     if(!i)assert.equal(p.additions[0],'isle')
+     if(!i)assert.equal(p.additions[0],seed%2===0?'trident':'isle')
      if(!p.additions.length)break
      assert.ok(!p.kinds.join(',').includes('straight,straight'))
      assert.ok(!p.additions.some(k=>['bridge','long','run'].includes(k)))

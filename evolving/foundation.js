@@ -26,7 +26,7 @@ export function foundation(blocks){
        throw Error('Invalid bearing at '+key)
      occupied.add(key)
      cells.push({x:cx,z:cz,top:y-bed,owner:b.id})
-     if(b.kind==='splitter'||b.kind==='merger'){
+     if(b.kind==='splitter'||b.kind==='merger'||b.kind==='trident'){
        for(const sign of [-1,1])sideCells.push({x:cx+sign*dz,z:cz-sign*dx,top:y-bed,owner:b.id})
      }
      if(cx===lastX&&cz===lastZ)break

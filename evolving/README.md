@@ -4,7 +4,11 @@ Eight equal Rapier spheres race through maple channels at 120 simulation steps p
 
 The first season starts at seed 17. Use `&seed=87` for an isolated run. Each championship advances the seed, resets the course and starts a fresh twelve-heat standings table. New courses vary the far side of the starter and grow by one or two modules between finishes. When the available additions exceed the space or travel budget, growth pauses until the next season. The course stays within 7 by 13 cells and 28 physical running modules (both blocks in each lane pair count). The collision mesh, slopes, shared ports and wall surfaces all come from grid.js. Supports and trim are scenery.
 
-## M5.13–14 development build
+## M5.15 · Three-way junction
+
+Even seeds in new seasons build the three-channel junction in heat two. Two tapered islands separate the left, centre and right lanes. The render mesh and physics use the same wall coordinates. The timing gate records each marble's chosen route at the midpoint. Odd seeds keep the moving guide. [Seed 6](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=6) sent two racers left, five through the centre and one right in the heat-two test. Run `node evolving/trident-sweep.mjs` to repeat the ten-seed check. Traffic depends on the approach and may leave individual lanes empty.
+
+## M5.13–14 · Branching and Streamer Mode
 
 New championships choose from ten starting layouts. A second full split opens on the return leg by heat three or four. Each lane combines a curved narrowing and a bumper in opposite order. Seed 17 adds its second junction in heat three. A saved M5.12 season retains its original course until the championship ends.
 

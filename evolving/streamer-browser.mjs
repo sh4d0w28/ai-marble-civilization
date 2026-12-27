@@ -33,7 +33,7 @@ try{
    const interval=window.setInterval.bind(window)
    window.setInterval=(fn,ms,...args)=>interval(fn,ms===30000?500:ms,...args)
  })
- await p.goto('http://localhost/?seed=17&quality=battery')
+ await p.goto('http://localhost/?seed=6&quality=battery')
  await p.waitForFunction(()=>!!window.evolving,null,{timeout:60000,polling:100})
  const enter=async viewer=>{
    await viewer.locator('main').dispatchEvent('pointermove')
@@ -51,6 +51,7 @@ try{
  await p.waitForFunction(()=>document.querySelector('iframe')?.marbleHandoff.ready,null,{polling:100})
  await p.evaluate(()=>window.step(evolving.status().time+10))
  assert.equal(await p.evaluate(()=>evolving.status().number),2)
+ assert.ok(await p.evaluate(()=>evolving.status().layout.includes('trident')))
  const viewer=p.frameLocator('iframe')
  assert.ok(await p.evaluate(()=>!!document.fullscreenElement&&evolving.status().streaming))
  await p.touchscreen.tap(100,130)

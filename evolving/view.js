@@ -74,6 +74,14 @@ function carve(group,block,L,m){
      skirts.push([pt(a,.072,.235),pt(b,.072,.235),base(b,s),base(a,s)])
      inlays.push(strip(.046,.236,.056,.236),strip(.073,-.013,.073,.01))
    }
+   if(a.inner!==undefined&&b.inner!==undefined){
+     for(const sign of [-1,1]){
+       const stripe=(row,t)=>row.point(sign*(row.inner+t*(row.outer-row.inner)),.21)
+       for(const [from,to,faces] of [[0,.12,edges],[.12,.88,cap],[.88,1,edges]]){
+         faces.push([stripe(a,from),stripe(b,from),stripe(b,to),stripe(a,to)])
+       }
+     }
+   }
    if(a.split||b.split){
      const ribbon=(lo,hi,h)=>[a.point(lo*a.split,h),b.point(lo*b.split,h),b.point(hi*b.split,h),a.point(hi*a.split,h)]
      if(kind==='isle'){

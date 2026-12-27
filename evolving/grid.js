@@ -7,7 +7,7 @@ export const finishOffset=.32
 export const catalogue={
   start:[1,1],straight:[1,1],left:[1,1],right:[1,1],narrow:[1,1],
   long:[1,2],run:[1,3],tunnel:[1,2],bridge:[1,3],wide:[2,2],
-  fork:[2,2],isle:[3,3],splitter:[3,2],lanePair:[3,1],merger:[3,2],mill:[2,2],weave:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
+  fork:[2,2],isle:[3,3],trident:[3,3],splitter:[3,2],lanePair:[3,1],merger:[3,2],mill:[2,2],weave:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
 }
 export const legacyStarter=['start','fork','straight','left','straight','left','drop','right','mill','right','tunnel','straight','right','straight','finish']
 export const starter=['start','splitter','lanePair','lanePair','merger','straight','left','drop','right','mill','right','tunnel','straight','right','straight','finish']
@@ -33,6 +33,7 @@ function local(kind,t,w,d){
     return [.5,t*d,0,1,h+a,Math.max(0,a-.39)]
   }
   const f=Math.sin(pi*t)**2
+  if(kind==='trident')return [.5,t*d,0,1,h+.93*f,0]
   if(kind==='isle'){
     // Symmetric channels diverge around a tapered island before rejoining.
     const split=.65*Math.sin(pi*Math.max(0,Math.min(1,(t-.27)/.62)))**1.4
@@ -54,7 +55,7 @@ export function assemble(kinds,L=10){
     const rotation=dir,fall=kind==='drop'?.65:kind==='shaft'?1.2:kind==='bowl'?.45:kind==='bend'?.25:.1*d
     const end=Math.round((y-fall)*20)/20
     const origin=[Math.round(x-.5*fz+Math.min(0,fz*w)+Math.min(0,fx*d)),Math.floor(end-.1+1e-7),Math.round(z+.5*fx+Math.min(0,-fx*w)+Math.min(0,fz*d))]
-    if(['isle','splitter','lanePair','merger'].includes(kind)){origin[0]-=fz;origin[2]+=fx}
+    if(['isle','trident','splitter','lanePair','merger'].includes(kind)){origin[0]-=fz;origin[2]+=fx}
     const size=[fx?d:w,Math.ceil(y+(kind==='tunnel'?.5:.275))-origin[1],fx?w:d]
     const [ox,oy,oz]=origin
     if(oy<0)throw Error('Below table')
@@ -74,6 +75,13 @@ export function assemble(kinds,L=10){
       row.point=(side=0,h=0)=>[(row.x+row.dz*side)*L,(row.y+h)*L,(row.z-row.dx*side)*L]
       return row
     })
+    // Two tapered wooden islands share one continuous downhill floor.
+    // Keep the ends clear so the outer channels can rejoin before the exit.
+    if(kind==='trident')for(let i=8;i<=40;i++){
+      const f=Math.sin(pi*(i-8)/32)**2
+      rows[i].inner=.155+.126*f
+      rows[i].outer=.155+.433*f
+    }
     const last=rows.at(-1)
     x=Math.round(last.x*2)/2;z=Math.round(last.z*2)/2;y=end;dir=(dir+turn)%4
     // A port can only leave on the outward face of its reserved cells.
@@ -163,6 +171,10 @@ export function panels(block){
         else add(b.point(v),a.point(u),a.point(u,h),b.point(v,h),type)
       }
       wall('width',.235,'rim')
+      if(a.inner!==undefined&&b.inner!==undefined){
+        wall('outer',.21,'island')
+        wall('inner',.21,'rim')
+      }
       if(a.split||b.split)wall('split',.21,'island')
     }
   }
