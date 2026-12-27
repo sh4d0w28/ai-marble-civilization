@@ -1,6 +1,7 @@
 // Coordinates in cells. Y is up. Sockets lie on half-cell centers.
 // Input height is quantized to 1/20 cell. Surface samples are shared by
 // Rapier and the renderer, including the island inside the fork.
+export const finishOffset=.32
 export const catalogue={
   start:[1,1],straight:[1,1],left:[1,1],right:[1,1],narrow:[1,1],
   long:[1,2],run:[1,3],tunnel:[1,2],bridge:[1,3],wide:[2,2],

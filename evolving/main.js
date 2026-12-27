@@ -3,6 +3,8 @@ import {assemble} from './grid.js'
 import {Progress} from './progress.js'
 import {scoreboard} from './board.js'
 import {Race,dt} from './race.js'
+import {raceSounds} from './sound.js'
+import {rebuildAt,releaseAt} from './return.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
 import {hit,rolling,toggle} from '../m4/audio.js'
@@ -48,7 +50,7 @@ async function start(){
  const quality=new Quality(params,p=>view.setup(layout,p))
  menu.value=quality.choice
  menu.onchange=()=>quality.select(menu.value,true)
- let standings=null
+ let standings=null,waiting=null,audible
  let race,building=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
  let taps=0,missed=0,framesTotal=0,p95=0,periods=[]
  function begin(){
@@ -57,7 +59,8 @@ async function start(){
    building=0
    race?.free()
    ;({number,seed,revision,attempt}=next)
-   race=new Race(layout,seed,number,8,attempt);reset=cursor=0;standings=null
+   race=waiting??new Race(layout,seed,number,8,attempt)
+   waiting=null;reset=cursor=0;standings=null;audible=raceSounds()
  }
  begin()
  function advance(time){
@@ -67,40 +70,48 @@ async function start(){
        race.tick()
        if(race.done){
          standings=progress.complete(race)
+         const course=layout.kinds===next.kinds?layout:assemble(next.kinds)
+         waiting=new Race(course,next.seed,next.number,8,next.attempt)
          if(race.voided||next.reason||race.rescues)console.warn('Evolving Wood',next.reason,next.last)
          window.dispatchEvent(new CustomEvent('wood-heat',{detail:next}))
        }
      }else{
        reset++
-       if(reset===240&&layout.kinds!==next.kinds){
+       if(reset===rebuildAt&&layout.kinds!==next.kinds){
          building=next.revision?next.kinds.length-layout.kinds.length+1:next.kinds.length
-         layout=assemble(next.kinds)
+         layout=waiting.layout
          view.setup(layout,quality.profile)
        }
-       if(reset>=480)begin()
+       if(reset>=releaseAt)begin()
      }
    }
+   if(building)view.assemble(building,(reset-rebuildAt)/204)
+   view.draw(race,ticks*dt,reset*dt,waiting)
    if(!manual){
      const audioBalls=race.balls.map(a=>({id:a.id,speed:race.done?0:a.speed*.34,p:{x:view.director.pan(a.p)},hidden:a.finish!==null}))
      rolling(audioBalls.reduce((sum,a)=>sum+a.speed,0)/4,audioBalls)
-     if(building&&taps<2&&reset>=300+78*taps)hit('wood',taps++,.26,false,.32,0)
+     if(building&&taps<2&&reset>=rebuildAt+52+84*taps)hit('wood',taps++,.26,false,.32,0)
      while(cursor<race.events.length){
        const e=race.events[cursor++]
-       if(e.kind!=='rescue'){
+       const sound=audible(e)
+       if(sound){
          const a=race.balls.find(a=>a.id===e.id)
          const pan=view.director.pan(a.p)
-         if(e.dv!=null)hit(e.kind==='glass'?'glass':'wood',e.id,Math.min(.5,e.dv),false,e.kind==='glass'?.135:.19,pan)
-         else hit('wood',e.id,.13,false,.20,pan)
+         if(Math.abs(pan)<10)hit(sound.kind,e.id,e.dv,false,sound.scale,pan)
+       }
+     }
+     for(const a of race.balls){
+       if(a.finish!==null&&!a.seated&&race.time+reset*dt-a.finish>=1.12){
+         a.seated=true
+         hit('wood',a.id,.18,false,.24,view.director.pan(view.positions[a.id]))
        }
      }
    }
    board?.(race,number,standings,reset)
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
-   if(building)view.assemble(building,(reset-240)/216)
    if(!stats.hidden)stats.textContent+='\np95 '+p95+' ms · '+missed+' missed · rev '+revision
-   view.draw(race,ticks*dt,reset)
  }
- const status=()=>({targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
  window.evolving=manual?{advance,status}:{status}
  if(!manual){

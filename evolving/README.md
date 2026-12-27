@@ -4,13 +4,17 @@ Eight equal Rapier spheres race through maple channels at 120 simulation steps p
 
 The first season starts at seed 17. Use `&seed=87` for an isolated run. Each championship advances the seed, resets the course and starts a fresh twelve-heat standings table. New courses vary the far side of the starter and grow by one or two modules between finishes. When the available additions exceed the space or travel budget, growth pauses until the next season. The course stays within 7 by 13 cells and 28 running modules. The collision mesh, slopes, shared ports and wall surfaces all come from grid.js. Supports and trim are scenery.
 
-## M5.7 · Moving gates, timing and sound
+## M5.8 · Finish and return
+
+[Watch heat one](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=17) and tap the track to enable sound. The camera switches to the finish on the last approach. The checkerboard now straddles the existing timing sensor. Rapier determines the crossing time. Each marble then follows an animated pickup into the suspended maple carrier. The nine-second transfer after the last crossing includes the lift, construction and a close view of the release. The next physics world supplies the actual landing coordinates. The regular viewer and the clean feed use the same shots.
+
+Wood audio uses short synthesized contacts. Constant speed produces no rolling sound. A significant change in speed can play one brief contact across the pack, with a 420 ms cooldown. The evolving race uses measured impact strength, skips gate clicks and soft brushes, and plays one tap per seated marble plus two taps during construction. There is no background loop.
+
+## M5.7 · Moving gates and timing
 
 [Start an isolated run](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=17) to see the moving pieces immediately. Saved M5.6 layouts retain their footprint until the next championship. New courses have a three-arm paddle wheel in the first heat and gain a guided island at the first expansion. A hinged arm sweeps across part of the inlet. Rapier resolves each contact. The viewer uses the same dimensions and rotations as the bodies.
 
 The normal viewer ranks all eight racers by their progress along the current module, then by crossings recorded at 120 Hz. Gaps compare the last gate everyone has crossed. An overtake since that gate can change the live order. The clock freezes on the winning time. After all eight finish, crossing times give way to season points and the champion after heat twelve. Use `&hud=0` to hide the board.
-
-The wooden viewers now play short, uneven contact pulses with damped wood and glass resonances. Their playback rate, level and stereo position follow each rolling ball. Mute or stop all motion and the rolling layer falls silent. The evolving course also plays gentle glass impacts, paddle taps, joints and two construction clicks. The original league and city still use the M5 viewer.
 
 Across seeds 1–100 the share of plain straight, long and bridge pieces fell from 444 of 1,156 additions to 151 of 1,013. The other pieces include bends, winding channels, tunnels and splitters. Both branches carried traffic in 1,064 of 1,100 guided heats, with 4,552 and 4,248 passages.
 
@@ -25,7 +29,7 @@ The tabletop stays at grid height zero. Each turn and end bears on a pier. Strai
 - Run `node --test evolving/*.test.js` for module traversal, rotating draws, quality fallback, save recovery, cap and rebuild checks.
 - [Starter results](races.json) cover 2,000 heats, 1,997 without assistance. Fork passages split 8,011 to 7,989. Slots zero and one won 1,633 races. Each color gets three of those starts per season. Single-race odds remain strongly dependent on position.
 - Run `node evolving/seasons.mjs` for [100 seeded seasons](seasons.json). The real scoring and retry code delivered 1,200 scored heats in 1,201 attempts, 932 extensions and 100 champions. Seed 87 timed out on heat eight despite three pushes. It retried successfully. 60 seasons reached a growth limit before their last heat.
-- Use `npm start` and open `/evolving/`. For a staged review, build the M5 base first, then run `node evolving/package.mjs M5.7-YYYYMMDDTHHMMSSZ` with a real UTC release ID. Write that ID to `captures/evo/5.7.id` and run `node evolving/browser.mjs 5.7`. The test uses a disposable Chrome profile.
+- Use `npm start` and open `/evolving/`. For a staged review, build the M5 base first, then run `node evolving/package.mjs M5.8-YYYYMMDDTHHMMSSZ` with a real UTC release ID. Write that ID to `captures/evo/5.8.id` and run `node evolving/browser.mjs 5.8`. The test uses a disposable Chrome profile.
 
 ## Mobile presentation
 
@@ -33,7 +37,13 @@ Use [clean video](https://stat.edushm.com/marble-civilization/?wood=evolving&qua
 
 The M5.5 [desktop test](../deployment/M5.5-20261227T020942Z/desktop.json) used Chrome on macOS at the Mobile setting for 72 seconds. The viewer delivered 2,168 frames and missed 10 deadlines including startup. The [encoded sample](../deployment/M5.5-20261227T020942Z/media.json) delivered 2,159 of 2,162 expected frames with stereo audio. Removing a second rate limit from the recorder reduced the shortfall from 1.064% to 0.139%. The camera uses a moving crop of the cached color and depth maps with full-resolution marbles. The short run covers two extensions. It cannot predict sustained phone performance.
 
-Run `node evolving/capture.mjs 78 5.7` against the staged release. For phone acceptance, use the [diagnostic viewer](https://stat.edushm.com/marble-civilization/?wood=evolving&quality=mobile&debug=1) while capturing on the P30 Pro for an hour. Log the effective preset, missed deadlines, recorded frames, memory, device heat and battery at start, 30 and 60 minutes. Record any throttling or automatic quality changes. Phone acceptance is pending.
+Run `node evolving/capture.mjs 48 5.8` against the staged release. For phone acceptance, use the [diagnostic viewer](https://stat.edushm.com/marble-civilization/?wood=evolving&quality=mobile&debug=1) while capturing on the P30 Pro for an hour. Log the effective preset, missed deadlines, recorded frames, memory, device heat and battery at start, 30 and 60 minutes. Record any throttling or automatic quality changes. Phone acceptance is pending.
+
+## M5.8 release checks
+
+[Finish](../deployment/M5.8-20261227T041558Z/finish.jpg) · [Loaded carrier](../deployment/M5.8-20261227T041558Z/loaded.jpg) · [Return](../deployment/M5.8-20261227T041558Z/return.jpg) · [Next grid](../deployment/M5.8-20261227T041558Z/reload.jpg) · [Public browser run](../deployment/M5.8-20261227T041558Z/public-browser.log)
+
+The [48-second clean recording](../deployment/M5.8-20261227T041558Z/media.json) at Mobile quality in desktop Chrome averaged 29.97 fps with a 124 ms maximum gap. Over the first 24 seconds of seed 17, [155 of 239 full 100 ms intervals](../deployment/M5.8-20261227T041558Z/audio.log) stayed below −60 dBFS peak in both channels. The previous release had zero such intervals. The [wood viewer checks](../deployment/M5.8-20261227T041558Z/wood.log) cover stereo output and mute. The [automated tests](../deployment/M5.8-20261227T041558Z/tests.log) include the first draw and the season rollover. The P30 Pro test is still pending.
 
 ## M5.7 release checks
 

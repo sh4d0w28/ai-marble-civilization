@@ -27,6 +27,7 @@
 | M5.5 · Mobile presentation | Adaptive portrait camera, sound and diagnostics | Frame times and endurance report | Desktop checks passed · published · P30 Pro pending |
 | M5.6 · Maple foundations | Fixed tabletop, shared walls, open arches and a hollow tunnel | Matched views, 100 seeded seasons and physical traversal | Engineering passed · published |
 | M5.7 · Splitters and timing | Guided branches, paddle wheel, live race board and contact sound | Physical branch usage, timing, sound and browser checks | Engineering passed · published |
+| M5.8 · Finish and return | Close finish shot, visible lift and intermittent sound | Check the timing stripe, all eight handoffs, quiet intervals and clean feed | Engineering passed · published |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Local recovery drill passed · 24-hour test pending |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Checklist ready · pilot pending |
 
@@ -158,7 +159,7 @@ The wooden streams use a continuous maple grain with darker growth rings, rays a
 
 ## M4.6 · Meditative stream
 
-The wooden feeds use two filtered rolling channels, soft air layers and stereo taps. A six-minute lighting cycle shifts the color balance. Wonderland shuffles 16 paths per color and avoids repeating a path across shuffles. Compare the 90, 270 and 450 second frames and measure stereo separation before mute.
+The original M4 release used two rolling channels, air layers and stereo taps. M5.8 replaces those channels and air layers with intermittent contact sounds. A six-minute lighting cycle shifts the color balance. Wonderland shuffles 16 paths per color and avoids repeating a path across shuffles. Compare the 90, 270 and 450 second frames and measure stereo separation before mute.
 
 ## M5 · Give race results a lasting consequence
 
@@ -177,7 +178,7 @@ The wooden feeds use two filtered rolling channels, soft air layers and stereo t
 
 **Measured results** — [Marble Harbor](m5/README.md) earned 46,800 construction points and 100 landmarks across 1,200 synthetic heats. A separate 12-heat race simulation produced identical logs with and without the city. Chrome recovered a corrupt primary save, preserved the seed and finished the next heat with 78 total build points. The 25-second study export has 750 frames at 1080 × 1920. Older league saves can only supply construction history for retained results.
 
-## M5.1–M5.7 · Evolving Wooden World
+## M5.1–M5.8 · Evolving Wooden World
 
 [Feature request](marble-civilization-feature-request.md) · [Standalone viewer](https://stat.edushm.com/marble-civilization/?wood=evolving)
 
@@ -190,6 +191,8 @@ The wooden feeds use two filtered rolling channels, soft air layers and stereo t
 6. Keep the tabletop fixed and support track sections with standard blocks, bonded walls and arched beams. Verify the hollow portal against the physical roof, test every support path and compare heats 1, 6 and 12 using [the same seed](deployment/M5.6-20261227T023125Z/comparison.jpg).
 
 7. Make both routes usable, test the slow paddle with eight rigid marbles, measure how often both lanes carry traffic and keep the timed leaderboard out of clean captures. Verify stereo contact sounds without synthetic wind across the wood viewers. See [M5.7 results](evolving/README.md).
+
+8. Follow every crossing at the timing stripe. Carry the marbles to their exact next slots, including after a championship. Verify that steady rolling creates no continuous sound and compare quiet intervals against the previous race recording.
 
 ## M6 · Run unattended on the intended host
 

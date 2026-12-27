@@ -5,6 +5,9 @@ import {clock,order} from './board.js'
 import {assemble,starter} from './grid.js'
 import {initial,propose} from './growth.js'
 import {Progress,key} from './progress.js'
+import {journey,station} from './return.js'
+import {raceSounds} from './sound.js'
+import {newSeasonSeed} from './progress.js'
 import {Race} from './race.js'
 import {contactPattern,rollingContacts} from '../m4/rolling.js'
 await R.init()
@@ -64,26 +67,73 @@ test('prior-season courses keep their footprint, standings and next draw',()=>{
  assert.equal(loaded.league.standings()[0].points,10)
 })
 
-test('wood contact voices pan with movement and fade to zero when idle',()=>{
+test('steady rolling and idle produce no audio, speed changes give one short panned contact',()=>{
  const a=contactPattern(0,24000),b=contactPattern(1,24000)
  assert.notEqual(a.length,b.length)
- assert.ok(a.every(v=>Number.isFinite(v)&&Math.abs(v)<=1))
- const gains=[],pans=[]
- const param=()=>({setTargetAtTime(v){this.value=v}})
+ assert.ok(a.length<.18*24000&&a.every(v=>Number.isFinite(v)&&Math.abs(v)<=1))
+ const sources=[],pans=[]
  const ctx={
    sampleRate:24000,currentTime:1,createBuffer:()=>({copyToChannel(){}}),
-   createBufferSource:()=>({connect(){},start(){},playbackRate:param()}),
-   createGain(){const gain=param();gains.push(gain);return {connect(node){return node},gain}},
-   createStereoPanner(){const pan=param();pans.push(pan);return {connect(){},pan}}
+   createBufferSource:()=>({connect(){},start(){sources.push(this)},playbackRate:{}}),
+   createGain:()=>({connect(node){return node},gain:{}}),
+   createStereoPanner(){const pan={};pans.push(pan);return {connect(){},pan}}
  }
  const roll=rollingContacts(ctx,{})
- const balls=[{p:{x:-6},speed:2},{p:{x:7},speed:1}]
- roll(3,balls)
- assert.ok(gains[0].value>gains[1].value&&gains[1].value>0)
- assert.ok(pans[0].value<0&&pans[1].value>0)
+ const balls=Array.from({length:8},(_,id)=>({id,p:{x:id?7:-6},speed:2}))
+ const tick=()=>{ctx.currentTime+=1/30;roll(3,balls)}
+ for(let i=0;i<300;i++)tick()
+ assert.equal(sources.length,0)
+ balls[0].speed=1
+ tick()
+ balls[1].speed=1
+ tick()
+ assert.equal(sources.length,1)
+ for(let i=0;i<30;i++)tick()
  balls[0].hidden=true
- roll(1,balls)
- assert.equal(gains[0].value,0)
+ balls[0].speed=6
+ balls[1].speed=2
+ tick()
+ assert.ok(pans[0].value<0&&pans[1].value>0)
  roll(0)
- assert.ok(gains.every(g=>g.value===0))
+ for(let i=0;i<300;i++)tick()
+ assert.equal(sources.length,2)
+ assert.ok(sources.every(s=>!s.loop))
+})
+
+test('gate events, light touches and a cluster of hits do not make a train of clicks',()=>{
+ const play=raceSounds()
+ assert.equal(play({kind:'straight',t:1}),undefined)
+ assert.equal(play({kind:'glass',t:1,dv:.08}),undefined)
+ assert.equal(play({kind:'paddle',t:1,dv:.3}).kind,'wood')
+ assert.equal(play({kind:'wall',t:1.04,dv:.8}),undefined)
+ assert.equal(play({kind:'glass',t:1.3,dv:.28}).kind,'glass')
+})
+
+test('finish camera holds, carrier takes the next draw and lands at the exact release coordinates',()=>{
+ for(const number of [1,12]){
+   const layout=assemble(initial(17))
+   const race=new Race(layout,17,number,8)
+   const next=new Race(layout,number===12?newSeasonSeed(17):17,number+1,8)
+   try{
+     const {stripe,forward}=station(layout)
+     assert.equal(journey(race,0).phase,'race')
+     while(!race.places.length&&!race.done)race.tick()
+     assert.equal(journey(race,0).phase,'finish')
+     const winner=race.places[0].id
+     const pose=(t,waiting)=>journey(race,t,waiting).balls.find(a=>a.id===winner)
+     const crossed=pose(0).p.clone().sub(stripe).dot(forward)
+     assert.ok(crossed>=0&&crossed<.04*layout.L)
+     while(!race.done)race.tick()
+     assert.equal(race.places.length,8)
+     assert.ok(pose(0).p.distanceTo(pose(0,next).p)<1e-6)
+     assert.equal(journey(race,1.22,next).phase,'finish')
+     const transit=journey(race,4,next)
+     assert.equal(transit.phase,'return')
+     assert.ok(transit.balls.every(a=>a.p.distanceTo(a.seat)<1e-6&&a.p.y>6*layout.L))
+     assert.equal(new Set(transit.balls.map(a=>a.p.toArray().join())).size,8)
+     const loaded=journey(race,8.8,next)
+     assert.equal(loaded.phase,'reload')
+     for(const a of loaded.balls)assert.ok(a.p.distanceTo(next.balls.find(b=>a.id===b.id).p)<1e-6)
+   }finally{race.free();next.free()}
+ }
 })

@@ -2,7 +2,7 @@ import R from '@dimforge/rapier3d-compat'
 import {grid} from '../m2/season.js'
 import {dice} from '../m4/feeder.js'
 import {mill,guide,angle,arms,pivot,rotation} from './mill.js'
-import {panels,radius} from './grid.js'
+import {panels,radius,finishOffset} from './grid.js'
 export const dt=1/120
 const vec=([x,y,z])=>({x,y,z})
 function surface(layout){
@@ -20,6 +20,7 @@ function surface(layout){
 export class Race{
   constructor(layout,seed=1,number=1,count=1,attempt=0){
     this.layout=layout
+    this.seed=seed;this.number=number
     const L=layout.L,r=L*radius,rand=dice(seed^Math.imul(number,65473)^attempt)
     const w=this.world=new R.World({x:0,y:-4*L,z:0})
     w.timestep=dt;w.numSolverIterations=2;w.maxCcdSubsteps=3
@@ -89,7 +90,7 @@ export class Race{
         a.routes[a.index]=((p.x/L-mid.x)*mid.dz-(p.z/L-mid.z)*mid.dx)>0?1:-1
         a.branch ||= a.routes[a.index]
       }
-      if(remaining<=(block.kind==='finish'?.32:0)){
+      if(remaining<=(block.kind==='finish'?finishOffset:0)){
         if(block.kind==='finish'){
           a.finish=this.time;a.speed=0;a.b.setEnabled(false)
           this.places.push({id:a.id,finish:a.finish,slot:a.slot,branch:a.branch})

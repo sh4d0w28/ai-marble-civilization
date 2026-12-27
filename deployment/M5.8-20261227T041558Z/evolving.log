@@ -1,0 +1,40 @@
+✔ all running modules have an in-grid supporting path, independent of cell size (5.664708ms)
+✔ 100 evolving seeds keep the starter wall fixed and bridge the open bays (505.439583ms)
+✔ the hollow portal follows the same roof as the physics mesh (0.598625ms)
+✔ grid dimensions, endpoints and overlaps (1.730042ms)
+✔ single rigid marble crosses straight (73.748459ms)
+✔ single rigid marble crosses left (36.198792ms)
+✔ single rigid marble crosses right (20.315375ms)
+✔ single rigid marble crosses narrow (14.37825ms)
+✔ single rigid marble crosses long (10.024209ms)
+✔ single rigid marble crosses run (26.672291ms)
+✔ single rigid marble crosses tunnel (12.80175ms)
+✔ single rigid marble crosses bridge (18.493584ms)
+✔ single rigid marble crosses wide (11.054958ms)
+✔ single rigid marble crosses fork (12.774459ms)
+✔ single rigid marble crosses isle (19.057583ms)
+✔ single rigid marble crosses mill (9.10675ms)
+✔ single rigid marble crosses weave (8.876ms)
+✔ single rigid marble crosses bend (11.875417ms)
+✔ single rigid marble crosses drop (4.06375ms)
+✔ single rigid marble crosses shaft (3.28475ms)
+✔ single rigid marble crosses bowl (15.000584ms)
+✔ quality steps down after overload then returns only to selected ceiling (0.520333ms)
+✔ all colors share the two leading slots equally over a season (19.13075ms)
+✔ grow five times, reload each heat, keep points and recover the backup (20.665083ms)
+✔ voided heats award nothing and repeated failures return to the starter (1.055542ms)
+✔ seeded construction holds at the cap and rebuilds once after heat twelve (233.138416ms)
+✔ a slow physical mill and guided island pass eight marbles and log real contacts (383.029792ms)
+✔ growth guarantees an early diverter and avoids chains of extension straights (223.69925ms)
+✔ prior-season courses keep their footprint, standings and next draw (0.74125ms)
+✔ steady rolling and idle produce no audio, speed changes give one short panned contact (6.705416ms)
+✔ gate events, light touches and a cluster of hits do not make a train of clicks (0.107584ms)
+✔ finish camera holds, carrier takes the next draw and lands at the exact release coordinates (233.995666ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1071.713125

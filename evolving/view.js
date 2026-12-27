@@ -7,7 +7,8 @@ import {box,disk,put,shadowMap} from '../m4/labyrinth-stage.js'
 import {quarterSawn,bakeContact} from '../m4/finish.js'
 import {studio,finishPass} from '../m1/studio.js'
 import {marbles} from '../m1/marbles.js'
-import {panels,radius} from './grid.js'
+import {carriage,journey} from './return.js'
+import {panels,radius,finishOffset} from './grid.js'
 import {RACERS} from '../league.js'
 const V=(...v)=>new T.Vector3(...v)
 function geometry(faces){
@@ -70,11 +71,12 @@ function carve(group,block,L,m){
  }
  if(kind==='tunnel')portal(group,block,L,m)
  if(kind==='finish'||kind==='start'){
-   const row=rows[kind==='finish'?3:0]
+   const end=kind==='finish',row=end?rows.at(-1):rows[0]
    for(let k=0;k<8;k++)for(let j=0;j<2;j++){
-     const p=row.point((k-3.5)*.095,.003)
-     const tile=box(group,(k+j)%2?m.dark:m.maple,p[0]+j*.07*L*row.dx,p[1]-.006*L*j,p[2]+j*.07*L*row.dz,.095*L,.009*L,.071*L)
-     tile.rotation.y=Math.atan2(-row.dx,row.dz)
+     const d=end?(j-.5)*.07-finishOffset:j*.07
+     const p=row.point((k-3.5)*.095,.002-.1*d)
+     const tile=box(group,(k+j)%2?m.dark:m.maple,p[0]+d*L*row.dx,p[1],p[2]+d*L*row.dz,.095*L,.006*L,.072*L)
+     tile.rotation.set(Math.atan(.1),Math.atan2(row.dx,row.dz),0,'YXZ')
    }
  }
 }
@@ -171,13 +173,22 @@ export class View{
      o.rotation.x=-Math.PI/2
      return o
    })
+   this.carriage=carriage(live,L,m)
+   this.positions=RACERS.map(()=>V())
    this.roll=marbles(live,env,post.bg.texture,new T.Vector2(width,height),aa>0,radius*L,(a,ball)=>{
      const shadow=contacts[a.id]
-     ball.visible=shadow.visible=a.finish===null
-     shadow.position.copy(a.p);shadow.position.y-=L*.068
+     const pose=this.poses[a.id]
+     ball.visible=true
+     ball.position.copy(pose.p)
+     this.positions[a.id].copy(pose.p)
+     if(pose.spin)ball.rotateX(2*Math.PI*pose.spin)
+     shadow.visible=!pose.seat||pose.spin>=2
+     shadow.position.copy(pose.p);shadow.position.y-=L*.068
      return true
    },{},grain>512)
    live.traverse(o=>{if(o.material?.uniforms?.pigment)o.visible=false})
+   this.overview=camera.clone()
+   this.phase=null
    this.director=new Director(camera,live,L)
    this.shade=grain>512?bakeContact(r,post,camera):null
    this.bake()
@@ -200,8 +211,31 @@ export class View{
    })
    this.bake()
  }
- draw(race,time,reset){
-   const {renderer,post}=this
+ draw(race,time,seconds,waiting){
+   const {renderer,post,director,camera}=this
+   const state=journey(race,seconds,waiting)
+   const {phase,focus,forward}=state
+   const close=p=>p==='finish'||p==='reload'
+   if(this.phase!==phase&&(close(phase)||close(this.phase))){
+     camera.copy(this.overview)
+     if(close(phase)){
+       const L=race.layout.L
+       const eye=phase==='finish'?V(-.32*forward.z,1,.32*forward.x).addScaledVector(forward,-.84):V(.28,1,.65)
+       camera.position.copy(focus).addScaledVector(eye.normalize(),400)
+       camera.lookAt(focus)
+       camera.left=-L*.94;camera.right=-camera.left
+       camera.top=camera.right*16/9;camera.bottom=-camera.top
+       camera.updateProjectionMatrix()
+       camera.updateMatrixWorld()
+     }
+     director.shot.copy(camera)
+     director.window.set(0,0,1)
+     this.bake()
+   }
+   this.phase=phase
+   this.carriage(state)
+   this.poses=[]
+   for(const pose of state.balls)this.poses[pose.id]=pose
    for(const {rotor,center,id} of this.spinners){
      const pose=race.mills.find(m=>m.block.id===id)
      if(pose)rotor.quaternion.copy(pose.body.rotation())
@@ -209,7 +243,7 @@ export class View{
    }
    this.roll(race)
    renderer.setRenderTarget(post.frame)
-   renderer.render(this.live,this.director.follow(race,time,reset));post.show(time)
+   renderer.render(this.live,close(phase)?camera:director.follow(race,time,state));post.show(time)
  }
  clear(){
    if(!this.post)return

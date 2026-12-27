@@ -1,0 +1,11 @@
+willow 5 runs 148 quiet events
+maple 5 runs 158 quiet events
+171 seconds of continuous maze { visible: [ 7, 6, 8 ], sounds: 80, records: 0 }
+Two full Wonderland circuits { routes: 14, sounds: 145, records: 0 }
+Light cycle red to blue ratios [ 2.719435797137269, 1.7123035989537048, 2.7190759585972546 ]
+Wood audio and mute verified. League storage untouched. {
+  peak: 0.03701604902744293,
+  active: 81,
+  sources: 15,
+  separation: 0.0243021072819829
+}

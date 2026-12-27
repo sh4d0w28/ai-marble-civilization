@@ -1,0 +1,34 @@
+8 1 15 0 0
+16 1 15 0 0
+24 1 15 0 0
+24.8 1 15 0 0
+31 1 15 0 8
+32.1 1 15 0 8
+33 1 15 0 8
+35 1 15 0 8
+36.7 1 16 0 8
+38 1 16 0 8
+39.4 1 16 0 8
+39.8 1 16 0 8
+39.875 2 16 0 0
+41 2 16 0 0
+65 2 16 0 0
+68 2 16 0 0
+76 2 16 0 7
+110 3 17 0 0
+154 4 18 0 0
+190 5 19 0 0
+expanded 5 [
+  'start',    'fork',     'straight',
+  'left',     'straight', 'left',
+  'drop',     'right',    'mill',
+  'right',    'tunnel',   'straight',
+  'right',    'straight', 'isle',
+  'right',    'left',     'left',
+  'straight', 'finish'
+]
+resumed 7 6
+resource samples [[7,17,6,22,12,417],[17,2654435786,4,19,12,373],[28,1013904259,3,18,12,349],[38,3668340028,1,16,12,339]]
+mobile · 30 fps · 720×1280
+16 blocks · 0 rescues
+p95 33.4 ms · 9 missed · rev 1

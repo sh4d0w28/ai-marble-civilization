@@ -28,9 +28,20 @@ try{
    assert.equal(await p.locator('canvas').evaluate(c=>c.width),width)
  }
  await shot('start')
- for(const t of [8,16,24,31,33,35,41,65,68,76,110,154,190]){
+ let landed
+ for(const t of [8,16,24,24.8,31,32.1,33,35,36.7,38,39.4,39.8,39.875,41,65,68,76,110,154,190]){
    const s=await draw(t)
    console.log(t,s.number,s.layout.length,s.rescues,s.places.length)
+   if(t===24.8||t===32.1)assert.equal(s.phase,'finish')
+   if(t===33||t===35)assert.equal(s.phase,'return')
+   if(t===36.7)assert.equal(s.phase,'build')
+   if(t===38||t===39.4)assert.equal(s.phase,'reload')
+   if(t===39.8)landed=s.display
+   if(t===39.875){
+     assert.equal(s.number,2)
+     assert.equal(s.phase,'race')
+     assert.deepEqual(s.display,landed)
+   }
    if(t===31)assert.equal(s.standings.standings.reduce((a,b)=>a+b.points,0),39)
    if(t===31){
      assert.equal(await p.textContent('.timing aside span'),'FINISH ORDER')
@@ -38,9 +49,9 @@ try{
    }
    if(t===33)assert.equal(await p.textContent('.timing aside span'),'SEASON STANDINGS')
    if(t===41)assert.ok(s.layout.includes('isle'))
-   if([16,31,33,65,68,110,190].includes(t))await shot(t)
+   if([16,24.8,31,32.1,33,35,39.4,65,68,110,190].includes(t))await shot(t)
  }
- const after=await draw(247)
+ const after=await draw(295)
  assert.ok(after.revision>=5 && after.saved)
  console.log('expanded',after.revision,after.layout)
  await p.reload()
@@ -51,7 +62,7 @@ try{
  assert.deepEqual(resumed.layout.slice(0,after.layout.length-1),after.layout.slice(0,-1))
  console.log('resumed',resumed.number,resumed.revision)
  const samples=[]
- for(const time of [0,500,1100,1650]){
+ for(const time of [0,620,1250,1900]){
    const s=await draw(time)
    samples.push([s.number,s.seed,s.revision,s.layout.length,s.resources.textures,s.resources.geometries])
  }
@@ -61,6 +72,7 @@ try{
  await p.goto(url+'?wood=evolving&hud=0&manual&seed=17')
  await ready()
  assert.equal(await p.locator('.timing,button:visible,select:visible').count(),0)
+ for(const [t,phase] of [[25,'finish'],[34,'return'],[39,'reload']])assert.equal((await draw(t)).phase,phase)
  await p.goto(url+'?wood=evolving&debug=1')
  await ready()
  await p.tap('#sound')

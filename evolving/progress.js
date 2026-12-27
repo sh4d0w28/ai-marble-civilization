@@ -2,6 +2,7 @@ import {League} from '../league.js'
 import {propose,initial,validate} from './growth.js'
 
 export const key='marble:evolving:v1'
+export const newSeasonSeed=seed=>(seed+0x9e3779b9)>>>0
 function fresh(seed){
  return {seed,kinds:initial(seed),revision:0,attempt:0,capped:false,reason:null}
 }
@@ -45,7 +46,7 @@ export class Progress{
    }else{
      result=this.league.record(race.places)
      s.number=this.league.heat;s.attempt=0
-     if(result.champion!==null)Object.assign(s,fresh((s.seed+0x9e3779b9)>>>0))
+     if(result.champion!==null)Object.assign(s,fresh(newSeasonSeed(s.seed)))
      else if(!s.capped){
        const p=propose(s.kinds,s.seed,s.revision)
        if(p.additions.length){s.kinds=p.kinds;s.revision++}

@@ -20,7 +20,7 @@ export class Director{
      m.uniforms.crop={value:this.window}
    })
  }
- follow(race,time,reset){
+ follow(race,time,state){
    const dt=Math.max(0,time-(this.last??0));this.last=time
    const bounds=new T.Box2(),p=new T.Vector3()
    for(const a of race.balls)if(a.finish===null){
@@ -29,9 +29,14 @@ export class Director{
    }
    const center=bounds.getCenter(new T.Vector2()),size=bounds.getSize(new T.Vector2())
    const w=this.window
-   const wide=reset>0||race.done
-   const span=wide?1:Math.min(1,Math.max(this.minSpan,size.x*1.5+.12,size.y*1.55+.1))
-   const speed=wide?3.2:2.7
+   const returning=state.phase==='return'
+   if(returning){
+     p.copy(state.position).project(this.camera)
+     center.set(.5+.5*p.x,.5+.5*p.y)
+   }
+   const wide=race.done&&!returning
+   const span=returning?this.minSpan:wide?1:Math.min(1,Math.max(this.minSpan,size.x*1.5+.12,size.y*1.55+.1))
+   const speed=returning?9:wide?3.2:2.7
    const f=1-Math.exp(-speed*dt)
    w.z+=(span-w.z)*f
    for(const k of ['x','y']){
