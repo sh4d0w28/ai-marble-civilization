@@ -1,0 +1,10 @@
+Before deployment M5.10-20261227T044429Z
+Public deployment from M5.10 {
+  release: 'M5.11-20261227T045934Z',
+  heat: 2,
+  camera: 'broadcast',
+  quality: 'mobile',
+  saved: 2,
+  viewers: 1
+}
+Original URL, saved heat and sound retained. New player advancing.

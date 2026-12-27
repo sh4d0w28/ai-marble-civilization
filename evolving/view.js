@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Director} from './camera.js'
+import {Director,battleCamera} from './camera.js'
 import {bed} from './foundation.js'
 import {buildTimber,portal} from './timber.js'
 import {mill,guide,arms,pivot} from './mill.js'
@@ -29,7 +29,7 @@ function geometry(faces){
 function carve(group,block,L,m){
  const {rows,kind}=block
  const surfaces=panels(block)
- for(const [type,material] of [['floor',m.beech],['rim',m.honey],['island',m.honey],['band',m.red],['outlet',m.dark]]){
+ for(const [type,material] of [['floor',m.route??m.beech],['rim',m.honey],['island',m.honey],['band',m.red],['outlet',m.dark]]){
    const faces=surfaces.filter(f=>f.type===type).map(f=>f.points)
    if(faces.length)put(group,geometry(faces),material)
  }
@@ -86,7 +86,7 @@ function carve(group,block,L,m){
      }else cap.push(ribbon(-1,1,.21))
    }
  }
- for(const [faces,mat] of [[edges,m.maple],[underside,m.beech],[skirts,m.honey],[inlays,m.dark],[core,m.honey],[outline,m.dark],[cap,m.red]])if(faces.length)put(group,geometry(faces),mat)
+ for(const [faces,mat] of [[edges,m.maple],[underside,m.beech],[skirts,m.honey],[inlays,m.keyline??m.dark],[core,m.honey],[outline,m.dark],[cap,m.red]])if(faces.length)put(group,geometry(faces),mat)
  for(const row of [rows[0],rows.at(-1)]){
    const p=row.point(0,-.045)
    const lip=box(group,m.dark,...p,(row.width+.072)*2*L,.09*L,.022*L)
@@ -138,7 +138,8 @@ function dispose(object){
  for(const r of resources)r.dispose()
 }
 export class View{
- constructor(canvas){
+ constructor(canvas,palette){
+   this.palette=palette
    this.canvas=canvas
    this.renderer=new T.WebGLRenderer({canvas,alpha:false})
    this.env=studio()
@@ -184,6 +185,13 @@ export class View{
    map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;map.colorSpace=T.SRGBColorSpace
    const plank=color=>new T.MeshStandardMaterial({map,color,side:T.DoubleSide,roughness:.58,bumpMap:map,bumpScale:.035})
    const m={maple:plank(0xffebc8),beech:plank(0xffd49a),honey:plank(0xe6ad75),red:plank(0xa54625),dark:plank(0x643224)}
+   // Japanese Color Atlas, Ukiyo-e. Retain the grain and maple supports.
+   if(this.palette!=='maple'){
+     m.route=plank(0x264653)
+     m.keyline=plank(0xd8a431)
+     m.red.color.setHex(0xb33a3a)
+     m.maple.color.setHex(0xf4efe3)
+   }
    const boards=[0x51352b,0x583c30,0x48312b,0x54352b].map(plank)
    // Anchor the boards and their seams in world space across every heat.
    for(let j=-22;j<=22;j++)box(scene,boards[(j+24)%4],0,-.05*L,j*L,46*L,.1*L,L-.03)
@@ -216,7 +224,7 @@ export class View{
    },{},grain>512)
    live.traverse(o=>{if(o.material?.uniforms?.pigment)o.visible=false})
    this.overview=camera.clone()
-   this.phase=null
+   this.phase=null;this.battle=null
    this.director=new Director(camera,live,L)
    this.shade=grain>512?bakeContact(r,post,camera):null
    this.bake()
@@ -239,14 +247,16 @@ export class View{
    })
    this.bake()
  }
- draw(race,time,seconds,waiting){
+ draw(race,time,seconds,waiting,selection){
    const {renderer,post,director,camera}=this
    const state=journey(race,seconds,waiting)
    const {phase,focus,forward}=state
    const close=p=>p==='finish'||p==='reload'
-   if(this.phase!==phase&&(close(phase)||close(this.phase))){
+   const battle=phase==='race'&&selection||null
+   if(this.battle!==battle||this.phase!==phase&&(close(phase)||close(this.phase))){
      camera.copy(this.overview)
-     if(close(phase)){
+     if(battle)battleCamera(camera,race.layout,battle)
+     else if(close(phase)){
        const L=race.layout.L
        const eye=phase==='finish'?V(0,1,0).addScaledVector(forward,-state.shot.slope):V(.28,1,.65)
        camera.position.copy(focus).addScaledVector(eye.normalize(),400)
@@ -262,7 +272,7 @@ export class View{
      director.window.set(0,0,1)
      this.bake()
    }
-   this.phase=phase
+   this.phase=phase;this.battle=battle
    this.carriage(state)
    this.poses=[]
    for(const pose of state.balls)this.poses[pose.id]=pose
@@ -273,7 +283,7 @@ export class View{
    }
    this.roll(race)
    renderer.setRenderTarget(post.frame)
-   renderer.render(this.live,close(phase)?camera:director.follow(race,time,state));post.show(time)
+   renderer.render(this.live,close(phase)?camera:director.follow(race,time,state,battle));post.show(time)
  }
  clear(){
    if(!this.post)return

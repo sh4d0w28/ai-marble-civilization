@@ -28,7 +28,7 @@ try{
  assert.ok(before.layout.includes('mill'))
  assert.equal(before.balls.length,8)
  for(const [name,width] of Object.entries({battery:540,high:900,ultra:1080,mobile:720})){
-   await p.selectOption('select',name)
+   await p.selectOption('[aria-label="Rendering quality"]',name)
    assert.deepEqual((await draw(3)).balls,before.balls)
    assert.equal(await p.locator('canvas').evaluate(c=>c.width),width)
  }
@@ -39,14 +39,34 @@ try{
  while(!heat.done)heat.tick()
  const first=heat.places[0].finish,end=heat.time,start=(heat.ticks+releaseAt+.01)*dt
  heat.free()
- for(const t of [5.3,13.2,14.6,18,24]){
-   assert.equal((await draw(t)).phase,'race')
+ const camera=p.locator('[aria-label="Camera"]')
+ assert.equal(await camera.inputValue(),'broadcast')
+ const angles=new Set()
+ for(const t of [4.2,5.3,8,13.2,14.6,18,18.5,19,21.3,24,26.9]){
+   const s=await draw(t)
+   assert.equal(s.phase,'race')
+   if(s.shot)angles.add(s.shot.style)
+   if(t===5.3){
+     assert.equal(s.shot.ids.length,2)
+     await camera.selectOption('pack')
+     const wide=await draw(t)
+     assert.equal(wide.shot,null)
+     assert.deepEqual(wide.balls,s.balls)
+     assert.equal(new URL(p.url()).searchParams.get('camera'),'pack')
+     await camera.selectOption('broadcast')
+     assert.deepEqual((await draw(t)).shot,s.shot)
+   }
+   if(t===18.5)assert.equal(s.shot.passed,undefined)
+   if(t===19)assert.ok(s.shot.passed>18.5&&s.shot.passed<=t)
    await shot(t)
  }
+ assert.equal(angles.size,3)
+ console.log('Verified pack switch, three battle views and a live pass')
  const frame=async(t,phase,key)=>{
    const s=await draw(t)
    console.log(key,s.time,s.number,s.phase,s.places.length)
    assert.equal(s.phase,phase)
+   assert.equal(s.shot,null)
    await shot(key)
    return s
  }
@@ -91,6 +111,11 @@ try{
  await ready()
  assert.equal(await p.locator('.timing,button:visible,select:visible').count(),0)
  for(const [t,phase] of [[first,'finish'],[end+3,'return'],[end+8,'reload']])assert.equal((await draw(t)).phase,phase)
+ await p.goto(url+'?wood=evolving&manual&camera=pack&palette=maple&seed=17')
+ await ready()
+ assert.equal(await camera.inputValue(),'pack')
+ assert.equal((await draw(5.3)).shot,null)
+ await shot('classic')
  await p.goto(url+'?wood=evolving&debug=1')
  await ready()
  await p.tap('#sound')

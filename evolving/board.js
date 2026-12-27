@@ -8,7 +8,7 @@ export function clock(seconds){
 
 // Project onto the current module so inside and outside lanes on a bend
 // compete on progress along the route. The finish sensor always wins.
-function progress(ball,layout){
+export function progress(ball,layout){
  const rows=layout.blocks[ball.index].rows
  const x=ball.p.x/layout.L,z=ball.p.z/layout.L
  let best=Infinity,f=0

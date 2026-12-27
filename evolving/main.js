@@ -5,6 +5,7 @@ import {scoreboard} from './board.js'
 import {Race,dt} from './race.js'
 import {raceSounds} from './sound.js'
 import {rebuildAt,releaseAt} from './return.js'
+import {Battles} from './battles.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
 import {release,updates,handoff} from './updates.js'
@@ -17,24 +18,40 @@ const make=(tag,css)=>{
 }
 const board=clean?null:scoreboard(main)
 const stats=make('pre','top:14%;left:5%;padding:8px;background:#21160cdd;font:3cqw monospace')
-const menu=make('select','bottom:2%;left:5%;padding:7px;color:#fff1da;background:#281b12da;border:1px solid #ffdb9a66;border-radius:6px;font:3.3cqw monospace')
-menu.setAttribute('aria-label','Rendering quality')
+const tools=make('div','bottom:2%;left:4%;display:flex;gap:1.5cqw')
+function selector(label){
+ const select=document.createElement('select')
+ select.style.cssText='padding:6px 3px;color:#fff1da;background:#281b12da;border:1px solid #ffdb9a66;border-radius:6px;font:3.1cqw monospace'
+ select.setAttribute('aria-label',label)
+ tools.append(select)
+ return select
+}
+const menu=selector('Rendering quality'),camera=selector('Camera')
+camera.add(new Option('Broadcast','broadcast'))
+camera.add(new Option('Pack','pack'))
+camera.value=params.get('camera')==='pack'?'pack':'broadcast'
+camera.onchange=()=>{
+ const host=handoff?parent:window
+ const url=new URL(host.location.href)
+ url.searchParams.set('camera',camera.value)
+ host.history.replaceState(host.history.state,'',url)
+}
 for(const name of ['auto',...Object.keys(profiles)])menu.add(new Option(name[0].toUpperCase()+name.slice(1),name))
 stats.hidden=!params.has('debug')
-menu.hidden=clean
+tools.style.display=clean?'none':'flex'
 document.body.classList.add('wood')
 document.title='Evolving Wood • Marble Civilization'
 canvas.setAttribute('aria-label','Growing wooden marble race')
 let hideControls
 function controls(){
  if(clean||manual)return
- menu.hidden=false
+ tools.style.display='flex'
  clearTimeout(hideControls)
- hideControls=setTimeout(()=>{if(document.activeElement!==menu)menu.hidden=true},4500)
+ hideControls=setTimeout(()=>{if(!tools.contains(document.activeElement))tools.style.display='none'},4500)
 }
 main.addEventListener('pointerdown',controls)
 main.addEventListener('pointermove',controls)
-menu.onblur=controls
+camera.onblur=menu.onblur=controls
 controls()
 const sound=document.querySelector('#sound')
 sound.hidden=manual||clean
@@ -50,15 +67,16 @@ async function start(){
  let updater,retired=false
  const next=progress.state
  let {seed,number,revision,attempt}=next,layout=assemble(next.kinds)
- const view=new View(canvas)
+ const view=new View(canvas,params.get('palette'))
  const quality=new Quality(params,p=>view.setup(layout,p))
  menu.value=quality.choice
  menu.onchange=()=>quality.select(menu.value,true)
  let standings=null,waiting=null,audible
- let race,building=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
+ let race,battles,building=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
  let taps=0,missed=0,framesTotal=0,p95=0,periods=[]
  function begin(){
    taps=0
+   battles=new Battles()
    if(building)view.assemble(building,1)
    building=0
    race?.free()
@@ -72,6 +90,7 @@ async function start(){
      ticks++
      if(!race.done){
        race.tick()
+       battles.sample(race)
        if(race.done){
          standings=progress.complete(race)
          updater?.prepare(next,quality.choice)
@@ -101,7 +120,7 @@ async function start(){
      }
    }
    if(building)view.assemble(building,(reset-rebuildAt)/204)
-   view.draw(race,ticks*dt,reset*dt,waiting)
+   view.draw(race,ticks*dt,reset*dt,waiting,camera.value==='broadcast'?battles.shot:null)
    if(!manual){
      const audioBalls=race.balls.map(a=>({id:a.id,speed:race.done?0:a.speed*.34,p:{x:view.director.pan(a.p)},hidden:a.finish!==null}))
      rolling(audioBalls.reduce((sum,a)=>sum+a.speed,0)/4,audioBalls)
@@ -126,7 +145,7 @@ async function start(){
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
    if(!stats.hidden)stats.textContent+='\np95 '+p95+' ms · '+missed+' missed · rev '+revision
  }
- const status=()=>({release,phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({release,camera:camera.value,shot:view.battle??null,phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
  window.evolving=manual?{advance,status}:{status}
  if(!manual){
