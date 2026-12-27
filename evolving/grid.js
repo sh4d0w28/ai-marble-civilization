@@ -4,9 +4,9 @@
 export const catalogue={
   start:[1,1],straight:[1,1],left:[1,1],right:[1,1],narrow:[1,1],
   long:[1,2],run:[1,3],tunnel:[1,2],bridge:[1,3],wide:[2,2],
-  fork:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
+  fork:[2,2],isle:[3,3],mill:[2,2],weave:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
 }
-export const starter=['start','fork','straight','left','straight','left','drop','right','straight','right','tunnel','straight','right','straight','finish']
+export const starter=['start','fork','straight','left','straight','left','drop','right','mill','right','tunnel','straight','right','straight','finish']
 export const directions=[[0,1],[1,0],[0,-1],[-1,0]]
 export const radius=.079
 const pi=Math.PI
@@ -21,8 +21,15 @@ function local(kind,t,w,d){
     const a=pi*t
     return [1.5-Math.cos(a),Math.sin(a)+1.35*Math.sin(a/2)*Math.cos(a/2),Math.sin(a),1.675*Math.cos(a),h,0]
   }
-  const f=w===2?Math.sin(pi*t)**2:0
-  const spread=.57*f
+  const f=Math.sin(pi*t)**2
+  if(kind==='isle'){
+    // Symmetric channels diverge around a tapered island before rejoining.
+    const split=.65*Math.sin(pi*Math.max(0,Math.min(1,(t-.27)/.62)))**1.4
+    return [.5,t*d,0,1,h+.86*Math.sin(pi*t)**1.65,split<1e-6?0:split]
+  }
+  if(kind==='mill')return [.5+.36*f,t*d,0,1,h+.36*f,0]
+  if(kind==='weave')return [.5+.56*f,t*d,0,1,h+.045*f,0]
+  const spread=w===2?.57*f:0
   return [.5+spread*.5,t*d,0,1,h+spread*.5,kind==='fork'?.124*Math.max(0,Math.min(1,(.39-Math.abs(t-.5))*6)):0]
 }
 export function assemble(kinds,L=10){
@@ -36,6 +43,7 @@ export function assemble(kinds,L=10){
     const rotation=dir,fall=kind==='drop'?.65:kind==='shaft'?1.2:kind==='bowl'?.45:kind==='bend'?.25:.1*d
     const end=Math.round((y-fall)*20)/20
     const origin=[Math.round(x-.5*fz+Math.min(0,fz*w)+Math.min(0,fx*d)),Math.floor(end-.1+1e-7),Math.round(z+.5*fx+Math.min(0,-fx*w)+Math.min(0,fz*d))]
+    if(kind==='isle'){origin[0]-=fz;origin[2]+=fx}
     const size=[fx?d:w,Math.ceil(y+(kind==='tunnel'?.5:.275))-origin[1],fx?w:d]
     const [ox,oy,oz]=origin
     if(oy<0)throw Error('Below table')
@@ -45,7 +53,7 @@ export function assemble(kinds,L=10){
       cells.add(key)
     }
     const input=[x,y,z,dir]
-    const n=turn?kind==='bowl'?48:20:w===2?32:fall>.4?16:4
+    const n=turn?kind==='bowl'?48:20:w===3?48:w===2?32:fall>.4?16:4
     const rows=Array.from({length:n+1},(_,i)=>{
       const t=i/n,[u,v,a,b,width,split]=local(kind,t,w,d)
       const norm=Math.hypot(a,b)

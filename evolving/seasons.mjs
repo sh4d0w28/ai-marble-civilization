@@ -4,7 +4,7 @@ import {Race} from './race.js'
 import {assemble} from './grid.js'
 import {Progress} from './progress.js'
 import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads'
-const data=()=>({completed:0,assisted:0,voids:0,caps:0,changes:0,champions:0,maxSeconds:0,maxBlocks:0,events:[]})
+const data=()=>({completed:0,assisted:0,voids:0,splitHeats:0,both:0,left:0,right:0,caps:0,changes:0,champions:0,maxSeconds:0,maxBlocks:0,events:[]})
 if(isMainThread){
  const results=await Promise.all([1,2,3,4].map(workerData=>new Promise((resolve,reject)=>{
    new Worker(new URL(import.meta.url),{workerData}).once('message',resolve).once('error',reject)
@@ -18,6 +18,8 @@ if(isMainThread){
  console.log(JSON.stringify(report,null,2))
  assert.equal(report.completed,1200)
  assert.equal(report.champions,100)
+ assert.equal(report.splitHeats,1100)
+ assert.ok(report.both>.85*report.splitHeats)
  assert.ok(report.assisted+report.voids<=6)
 }else{
  await R.init()
@@ -36,6 +38,15 @@ if(isMainThread){
      if(race.voided||race.rescues)r.events.push({seed,number,attempt,fail:race.failure,rescues:race.rescues})
      if(race.rescues)r.assisted++
      r.maxSeconds=Math.max(r.maxSeconds,race.time)
+     const isle=kinds.indexOf('isle')
+     if(isle>=0&&result){
+       r.splitHeats++
+       const left=race.balls.filter(b=>b.routes[isle]===-1).length
+       const right=race.balls.filter(b=>b.routes[isle]===1).length
+       assert.equal(left+right,8)
+       r.left+=left;r.right+=right
+       if(left&&right)r.both++
+     }
      race.free()
      if(!result){r.voids++;assert.equal(s.number,number);continue}
      r.completed++

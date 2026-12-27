@@ -26,6 +26,7 @@
 | M5.4 · Evolution | Seeded seasons, bounded growth and rebuild | 100 seasons | Engineering passed · published |
 | M5.5 · Mobile presentation | Adaptive portrait camera, sound and diagnostics | Frame times and endurance report | Desktop checks passed · published · P30 Pro pending |
 | M5.6 · Maple foundations | Fixed tabletop, shared walls, open arches and a hollow tunnel | Matched views, 100 seeded seasons and physical traversal | Engineering passed · published |
+| M5.7 · Splitters and timing | Guided branches, paddle wheel, live race board and contact sound | Physical branch usage, timing, sound and browser checks | Engineering passed · published |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Local recovery drill passed · 24-hour test pending |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Checklist ready · pilot pending |
 
@@ -176,7 +177,7 @@ The wooden feeds use two filtered rolling channels, soft air layers and stereo t
 
 **Measured results** — [Marble Harbor](m5/README.md) earned 46,800 construction points and 100 landmarks across 1,200 synthetic heats. A separate 12-heat race simulation produced identical logs with and without the city. Chrome recovered a corrupt primary save, preserved the seed and finished the next heat with 78 total build points. The 25-second study export has 750 frames at 1080 × 1920. Older league saves can only supply construction history for retained results.
 
-## M5.1–M5.6 · Evolving Wooden World
+## M5.1–M5.7 · Evolving Wooden World
 
 [Feature request](marble-civilization-feature-request.md) · [Standalone viewer](https://stat.edushm.com/marble-civilization/?wood=evolving)
 
@@ -187,6 +188,8 @@ The wooden feeds use two filtered rolling channels, soft air layers and stereo t
 5. Adapt the camera and sound to the track. Check diagnostic and clean views. Record an overtake or alternative route and the growth transition. Verify a 60-minute P30 Pro run at 720 × 1280 and 30 fps, targeting under 1% dropped frames and recording memory, thermal state and battery use. Report device checks separately when only desktop hardware is available.
 
 6. Keep the tabletop fixed and support track sections with standard blocks, bonded walls and arched beams. Verify the hollow portal against the physical roof, test every support path and compare heats 1, 6 and 12 using [the same seed](deployment/M5.6-20261227T023125Z/comparison.jpg).
+
+7. Make both routes usable, test the slow paddle with eight rigid marbles, measure how often both lanes carry traffic and keep the timed leaderboard out of clean captures. Verify stereo contact sounds without synthetic wind across the wood viewers. See [M5.7 results](evolving/README.md).
 
 ## M6 · Run unattended on the intended host
 

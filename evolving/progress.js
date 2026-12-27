@@ -17,6 +17,9 @@ function restore(store){
      if(league.heat!==s.number||s.revision>league.round-1)continue
      validate(s.kinds)
      const base=initial(s.seed)
+     // Finish an older course using its original footprint. The next
+     // championship builds the new starter with the paddle wheel.
+     if(s.kinds[8]==='straight')base[8]='straight'
      const extra=s.kinds.length-base.length
      if(extra<s.revision||extra>s.revision*2||
         base.slice(0,-1).some((kind,i)=>kind!==s.kinds[i]))continue

@@ -1,0 +1,16 @@
+{
+  straight: 219,
+  left: 244,
+  wide: 57,
+  bridge: 60,
+  right: 228,
+  tunnel: 80,
+  fork: 51,
+  long: 165,
+  bend: 52
+} seasons with new split 44
+17 left straight long right long straight right long straight bridge bridge straight
+1 straight left wide bridge right tunnel right tunnel straight right left fork
+3 long right right long left straight
+7 straight left right long right straight right long straight straight left
+37 right left straight fork left tunnel straight tunnel straight left long bend bend

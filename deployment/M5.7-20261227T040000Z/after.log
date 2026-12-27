@@ -1,0 +1,17 @@
+{
+  isle: 100,
+  right: 218,
+  left: 278,
+  straight: 151,
+  fork: 71,
+  bowl: 12,
+  tunnel: 60,
+  weave: 51,
+  bend: 58,
+  mill: 14
+} seasons with new split 100
+17 isle right left left straight fork left tunnel right bowl
+1 isle right left left straight fork bowl right tunnel right
+3 isle left right left straight fork bend weave left straight left
+7 isle right left left straight mill weave straight left fork
+37 isle right left left straight left right weave fork left tunnel

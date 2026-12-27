@@ -1,8 +1,8 @@
 import {chromium} from 'playwright'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const version=process.argv[3]||'5.6'
-assert.match(version,/^5[.][56]$/)
+const version=process.argv[3]||'5.7'
+assert.match(version,/^5[.][567]$/)
 const id=readFileSync('captures/evo/'+version+'.id','utf8').trim()
 const site='http://127.0.0.1:5179/deployment/'+id+'/site/'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']})
@@ -55,8 +55,10 @@ try{
    console.log(data.time,data.fps,data.p95,data.missed,data.revision,chunks.at(-1)?.length)
  }
  await p.evaluate(()=>{rec.stop();return finish})
- assert.equal(chunks[0].readUInt32BE(),0x1a45dfa3)
- writeFileSync('captures/evo/'+version+'-mobile.webm',Buffer.concat(chunks))
+ // A recorder may emit an empty timeslice while the encoder warms up.
+ const recording=Buffer.concat(chunks)
+ writeFileSync('captures/evo/'+version+'-mobile.webm',recording)
+ assert.equal(recording.readUInt32BE(),0x1a45dfa3)
  writeFileSync('captures/evo/'+version+'-mobile.json',JSON.stringify({id,browser:browser.version(),platform:process.platform,samples},null,2))
  assert.ok(samples.at(-1).revision>0)
 }finally{await browser.close()}

@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
 import {grid} from '../m2/season.js'
 import {dice} from '../m4/feeder.js'
+import {mill,guide,angle,arms,pivot,rotation} from './mill.js'
 import {panels,radius} from './grid.js'
 export const dt=1/120
 const vec=([x,y,z])=>({x,y,z})
@@ -24,6 +25,26 @@ export class Race{
     w.timestep=dt;w.numSolverIterations=2;w.maxCcdSubsteps=3
     layout.surface??=surface(layout)
     w.createCollider(layout.surface.setFriction(.14).setRestitution(.09))
+    this.queue=new R.EventQueue(true)
+    this.contacts=new Map()
+    this.mills=layout.blocks.filter(b=>b.kind==='mill'||b.kind==='isle').map(block=>{
+      const wheel=block.kind==='mill',shape=wheel?mill:guide
+      const phase=(seed%31)*.19+number*.49+block.id
+      const body=w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased()
+        .setTranslation(...pivot(block)).setRotation(rotation(angle(block,phase,0))))
+      const add=shape=>{
+        const c=w.createCollider(shape.setFriction(.08).setRestitution(.12)
+          .setRestitutionCombineRule(R.CoefficientCombineRule.Min),body)
+        this.contacts.set(c.handle,'paddle')
+      }
+      add(R.ColliderDesc.cylinder(.1*L,shape.hub*L))
+      for(const a of wheel?arms:[0]){
+        const r=shape.reach*.5*L,d=shape.round*L
+        add(R.ColliderDesc.roundCuboid(r-d,shape.height*.5*L-d,shape.width*.5*L-d,d)
+          .setTranslation(r*Math.cos(a),0,-r*Math.sin(a)).setRotation(rotation(a)))
+      }
+      return {block,body,phase}
+    })
     this.time=this.ticks=this.rescues=0
     this.events=[];this.places=[]
     const ids=grid(seed,number)
@@ -32,35 +53,60 @@ export class Race{
       const x=(count===1?.38:.2+col*.2)+.022*(rand()-.5),z=.66-.34*back
       const b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x*L,(5.65-.1*z+radius+.01)*L,z*L)
         .setLinearDamping(.27).setAngularDamping(.18).setCcdEnabled(true))
-      w.createCollider(R.ColliderDesc.ball(r).setDensity(2.5).setFriction(.12).setRestitution(.38),b)
+      const c=w.createCollider(R.ColliderDesc.ball(r).setDensity(2.5).setFriction(.12).setRestitution(.38)
+        .setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS),b)
+      const mass=b.mass()
+      c.setContactForceEventThreshold(.065*mass*L/dt)
+      this.contacts.set(c.handle,{id:ids[slot],mass,last:-1})
       b.setLinvel({x:(rand()-.5)*.13*L,y:0,z:(.3+rand()*.15)*L},true)
-      return {b,id:ids[slot],slot,p:b.translation(),index:0,last:0,best:0,finish:null,branch:0,speed:0}
+      return {b,id:ids[slot],slot,p:b.translation(),index:0,last:0,best:0,finish:null,branch:0,routes:{},splits:[],speed:0}
     })
   }
   tick(){
     if(this.done)return
     const {blocks,L}=this.layout
     this.time=++this.ticks*dt
-    this.world.step()
+    for(const m of this.mills)m.body.setNextKinematicRotation(rotation(angle(m.block,m.phase,this.time)))
+    this.world.step(this.queue)
+    this.queue.drainContactForceEvents(e=>{
+      const x=this.contacts.get(e.collider1()),y=this.contacts.get(e.collider2())
+      const a=typeof x==='object'?x:y
+      if(!a||a==='paddle'||this.time-a.last<.10)return
+      const kind=x==='paddle'||y==='paddle'?'paddle':x&&y?'glass':'wall'
+      const dv=e.totalForceMagnitude()*dt/(a.mass*L)
+      if(dv<(kind==='wall'?.22:.08))return
+      this.events.push({kind,id:a.id,t:this.time,dv})
+      a.last=this.time
+    })
     for(const a of this.balls){
       if(a.finish!==null)continue
       const p=a.p=a.b.translation(),v=a.b.linvel()
       a.speed=Math.hypot(v.x,v.y,v.z)
       const block=blocks[a.index],row=block.rows.at(-1)
       const remaining=(row.x-p.x/L)*row.dx+(row.z-p.z/L)*row.dz
-      if(block.kind==='fork'&&!a.branch&&remaining<1){
+      if((block.kind==='fork'||block.kind==='isle')&&!a.routes[a.index]&&remaining<(block.kind==='fork'?1:1.5)){
         const mid=block.rows[block.rows.length>>1]
-        a.branch=((p.x/L-mid.x)*mid.dz-(p.z/L-mid.z)*mid.dx)>0?1:-1
+        a.routes[a.index]=((p.x/L-mid.x)*mid.dz-(p.z/L-mid.z)*mid.dx)>0?1:-1
+        a.branch ||= a.routes[a.index]
       }
       if(remaining<=(block.kind==='finish'?.32:0)){
         if(block.kind==='finish'){
           a.finish=this.time;a.speed=0;a.b.setEnabled(false)
           this.places.push({id:a.id,finish:a.finish,slot:a.slot,branch:a.branch})
         }else a.index++
+        a.splits.push(this.time)
         this.events.push({id:a.id,t:this.time,kind:block.kind})
         a.last=this.time
       }
-      if(this.time-a.last>8){
+      // A long return crosses the halfway tangent well before its exit.
+      if(block.kind==='bowl'&&a.best!==block.id){
+        const mid=block.rows[block.rows.length>>1]
+        if((p.x/L-mid.x)*mid.dx+(p.z/L-mid.z)*mid.dz>0){
+          a.best=block.id;a.last=this.time
+        }
+      }
+      const timeout=block.kind==='mill'||block.kind==='isle'?16:8
+      if(this.time-a.last>timeout){
         const near=block.rows.reduce((r,s)=>Math.hypot(s.x-p.x/L,s.z-p.z/L)<Math.hypot(r.x-p.x/L,r.z-p.z/L)?s:r)
         const push=a.b.mass()*L*.34
         a.b.applyImpulse({x:near.dx*push,y:0,z:near.dz*push},true)
@@ -72,5 +118,5 @@ export class Race{
     }
     if(this.places.length===this.balls.length)this.done=true
   }
-  free(){this.world.free()}
+  free(){this.queue.free();this.world.free()}
 }

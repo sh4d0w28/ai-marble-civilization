@@ -1,0 +1,38 @@
+✔ all running modules have an in-grid supporting path, independent of cell size (3.90875ms)
+✔ 100 evolving seeds keep the starter wall fixed and bridge the open bays (551.619916ms)
+✔ the hollow portal follows the same roof as the physics mesh (0.438709ms)
+✔ grid dimensions, endpoints and overlaps (2.511209ms)
+✔ single rigid marble crosses straight (82.917291ms)
+✔ single rigid marble crosses left (38.155708ms)
+✔ single rigid marble crosses right (14.742625ms)
+✔ single rigid marble crosses narrow (49.057209ms)
+✔ single rigid marble crosses long (22.620166ms)
+✔ single rigid marble crosses run (30.867208ms)
+✔ single rigid marble crosses tunnel (8.548459ms)
+✔ single rigid marble crosses bridge (16.839208ms)
+✔ single rigid marble crosses wide (8.49125ms)
+✔ single rigid marble crosses fork (26.114542ms)
+✔ single rigid marble crosses isle (30.431292ms)
+✔ single rigid marble crosses mill (11.056208ms)
+✔ single rigid marble crosses weave (12.681708ms)
+✔ single rigid marble crosses bend (16.389334ms)
+✔ single rigid marble crosses drop (4.891542ms)
+✔ single rigid marble crosses shaft (4.308958ms)
+✔ single rigid marble crosses bowl (26.791709ms)
+✔ quality steps down after overload then returns only to selected ceiling (0.481625ms)
+✔ all colors share the two leading slots equally over a season (23.613083ms)
+✔ grow five times, reload each heat, keep points and recover the backup (15.695541ms)
+✔ voided heats award nothing and repeated failures return to the starter (0.323375ms)
+✔ seeded construction holds at the cap and rebuilds once after heat twelve (94.605083ms)
+✔ a slow physical mill and guided island pass eight marbles and log real contacts (470.750417ms)
+✔ growth guarantees an early diverter and avoids chains of extension straights (265.776416ms)
+✔ prior-season courses keep their footprint, standings and next draw (0.803584ms)
+✔ wood contact voices pan with movement and fade to zero when idle (49.340583ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1075.812083

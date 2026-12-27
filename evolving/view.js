@@ -2,7 +2,8 @@ import * as T from 'three'
 import {Director} from './camera.js'
 import {bed} from './foundation.js'
 import {buildTimber,portal} from './timber.js'
-import {box,put,shadowMap} from '../m4/labyrinth-stage.js'
+import {mill,guide,arms,pivot} from './mill.js'
+import {box,disk,put,shadowMap} from '../m4/labyrinth-stage.js'
 import {quarterSawn,bakeContact} from '../m4/finish.js'
 import {studio,finishPass} from '../m1/studio.js'
 import {marbles} from '../m1/marbles.js'
@@ -31,7 +32,7 @@ function carve(group,block,L,m){
    const faces=surfaces.filter(f=>f.type===type).map(f=>f.points)
    if(faces.length)put(group,geometry(faces),type==='floor'?m.beech:m.honey)
  }
- const edges=[],skirts=[],inlays=[],cap=[],underside=[]
+ const edges=[],skirts=[],inlays=[],cap=[],underside=[],core=[],outline=[]
  const base=(row,sign)=>row.point(sign*(row.width+.072),block.output[1]-row.y-bed)
  for(let i=1;i<rows.length;i++){
    const a=rows[i-1],b=rows[i]
@@ -43,9 +44,20 @@ function carve(group,block,L,m){
      skirts.push([pt(a,.072,.235),pt(b,.072,.235),base(b,s),base(a,s)])
      inlays.push(strip(.046,.236,.056,.236),strip(.073,-.013,.073,.01))
    }
-   if(a.split||b.split)cap.push([a.point(-a.split,.21),b.point(-b.split,.21),b.point(b.split,.21),a.point(a.split,.21)])
+   if(a.split||b.split){
+     const ribbon=(lo,hi,h)=>[a.point(lo*a.split,h),b.point(lo*b.split,h),b.point(hi*b.split,h),a.point(hi*a.split,h)]
+     if(kind==='isle'){
+       // Nested maple and walnut inlays distinguish the two channel rims.
+       for(const sign of [-1,1]){
+         edges.push(ribbon(sign*.91,sign,.21))
+         outline.push(ribbon(sign*.87,sign*.91,.21),ribbon(sign*.46,sign*.51,.21))
+         core.push(ribbon(sign*.51,sign*.87,.21))
+       }
+       cap.push(ribbon(-.46,.46,.21))
+     }else cap.push(ribbon(-1,1,.21))
+   }
  }
- for(const [faces,mat] of [[edges,m.maple],[underside,m.beech],[skirts,m.honey],[inlays,m.dark],[cap,m.red]])if(faces.length)put(group,geometry(faces),mat)
+ for(const [faces,mat] of [[edges,m.maple],[underside,m.beech],[skirts,m.honey],[inlays,m.dark],[core,m.honey],[outline,m.dark],[cap,m.red]])if(faces.length)put(group,geometry(faces),mat)
  for(const row of [rows[0],rows.at(-1)]){
    const p=row.point(0,-.045)
    const lip=box(group,m.dark,...p,(row.width+.072)*2*L,.09*L,.022*L)
@@ -65,6 +77,26 @@ function carve(group,block,L,m){
      tile.rotation.y=Math.atan2(-row.dx,row.dz)
    }
  }
+}
+function mechanism(scene,block,L,m){
+ const wheel=block.kind==='mill',shape=wheel?mill:guide
+ const rotor=new T.Group()
+ scene.add(rotor)
+ const center=V(...pivot(block))
+ for(const a of wheel?arms:[0]){
+   const spoke=new T.Group()
+   spoke.rotation.y=a
+   rotor.add(spoke)
+   const w=shape.width*L,h=shape.height*L,r=shape.reach*L
+   box(spoke,m.red,r*.5,0,0,r,h,w,shape.round*L)
+   box(spoke,m.maple,r*.56,h*.5,0,r*.63,.012*L,.022*L)
+   box(spoke,m.dark,r*.86,0,0,.024*L,h+.008*L,w+.01*L,.045)
+ }
+ disk(rotor,m.dark,shape.hub*L,.2*L,0,0,0)
+ disk(rotor,m.maple,shape.hub*L*.86,.028*L,0,.11*L,0)
+ disk(rotor,m.beech,shape.hub*L*.56,.015*L,0,.13*L,0)
+ box(rotor,m.dark,0,.14*L,0,shape.hub*L*.78,.006*L,.012*L)
+ return {rotor,center,id:block.id}
 }
 function dispose(object){
  const resources=new Set()
@@ -128,10 +160,11 @@ export class View{
    const patch=this.patch=shadowMap()
    m.stock=[0xffdfad,0xffe3b5,0xfbd8a3,0xfde0b2].map(plank)
    buildTimber(scene,layout,m,patch)
-   this.groups=[]
+   this.groups=[];this.spinners=[]
    for(const b of blocks){
      const g=new T.Group();scene.add(g);this.groups.push(g)
      carve(g,b,L,m)
+     if(b.kind==='mill'||b.kind==='isle')this.spinners.push(mechanism(live,b,L,m))
    }
    const contacts=RACERS.map(()=>{
      const o=put(live,new T.PlaneGeometry(L*.29,L*.29),new T.MeshBasicMaterial({map:patch,transparent:true,depthWrite:false}))
@@ -169,6 +202,11 @@ export class View{
  }
  draw(race,time,reset){
    const {renderer,post}=this
+   for(const {rotor,center,id} of this.spinners){
+     const pose=race.mills.find(m=>m.block.id===id)
+     if(pose)rotor.quaternion.copy(pose.body.rotation())
+     rotor.position.copy(center).add(this.groups[id].position)
+   }
    this.roll(race)
    renderer.setRenderTarget(post.frame)
    renderer.render(this.live,this.director.follow(race,time,reset));post.show(time)

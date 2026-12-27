@@ -1,0 +1,14 @@
+[Parsed_silencedetect_0 @ 0x7659021080] silence_start: 30.482104
+[Parsed_silencedetect_0 @ 0x7659021080] silence_end: 32.869583 | silence_duration: 2.387479
+[Parsed_silencedetect_0 @ 0x7659021080] silence_start: 32.953
+[Parsed_silencedetect_0 @ 0x7659021080] silence_end: 33.539271 | silence_duration: 0.586271
+[Parsed_silencedetect_0 @ 0x7659021080] silence_start: 33.615333
+[Parsed_silencedetect_0 @ 0x7659021080] silence_end: 34.401021 | silence_duration: 0.785687
+[Parsed_silencedetect_0 @ 0x7659021080] silence_start: 71.147104
+[Parsed_silencedetect_0 @ 0x7659021080] silence_end: 73.533958 | silence_duration: 2.386854
+[Parsed_silencedetect_0 @ 0x7659021080] silence_start: 73.612333
+[Parsed_silencedetect_0 @ 0x7659021080] silence_end: 74.166562 | silence_duration: 0.554229
+[Parsed_silencedetect_0 @ 0x7659021080] silence_start: 74.247708
+[Parsed_silencedetect_0 @ 0x7659021080] silence_end: 75.044208 | silence_duration: 0.7965
+[Parsed_volumedetect_1 @ 0x7659020fc0] mean_volume: -40.7 dB
+[Parsed_volumedetect_1 @ 0x7659020fc0] max_volume: -22.4 dB

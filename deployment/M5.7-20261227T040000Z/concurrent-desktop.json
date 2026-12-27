@@ -1,0 +1,631 @@
+{
+  "id": "M5.7-20261227T040000Z",
+  "browser": "159.0.8154.113",
+  "platform": "darwin",
+  "samples": [
+    {
+      "time": 2.675,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 68,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 48442244
+    },
+    {
+      "time": 4.675,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 128,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 48723514
+    },
+    {
+      "time": 6.675,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 188,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 50188056
+    },
+    {
+      "time": 8.675,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 248,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 50244362
+    },
+    {
+      "time": 10.675,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 308,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 58924304
+    },
+    {
+      "time": 12.708333333333334,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 369,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 45470271
+    },
+    {
+      "time": 14.708333333333334,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 429,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 47811337
+    },
+    {
+      "time": 16.708333333333332,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 489,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 50640391
+    },
+    {
+      "time": 18.741666666666667,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 550,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 51059749
+    },
+    {
+      "time": 20.741666666666667,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 610,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 45760435
+    },
+    {
+      "time": 22.741666666666667,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 670,
+      "missed": 19,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 46493065
+    },
+    {
+      "time": 24.725,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 728,
+      "missed": 20,
+      "p95": 50,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 54201743
+    },
+    {
+      "time": 26.758333333333333,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 789,
+      "missed": 20,
+      "p95": 49.9,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 54655861
+    },
+    {
+      "time": 28.758333333333333,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 849,
+      "missed": 20,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 43401144
+    },
+    {
+      "time": 30.758333333333333,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 909,
+      "missed": 20,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 49553014
+    },
+    {
+      "time": 32.75833333333333,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 0,
+      "framesTotal": 969,
+      "missed": 20,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 314,
+        "textures": 12
+      },
+      "heap": 54058081
+    },
+    {
+      "time": 34.75833333333333,
+      "quality": "mobile",
+      "number": 1,
+      "revision": 0,
+      "building": 2,
+      "framesTotal": 1028,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 331,
+        "textures": 12
+      },
+      "heap": 46698981
+    },
+    {
+      "time": 36.75833333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1088,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 58075606
+    },
+    {
+      "time": 38.75,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1148,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 50039696
+    },
+    {
+      "time": 40.75,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1208,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 60580602
+    },
+    {
+      "time": 42.75,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1268,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 53673400
+    },
+    {
+      "time": 44.75,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1328,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 46455302
+    },
+    {
+      "time": 46.75,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1388,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 58730216
+    },
+    {
+      "time": 48.75,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1448,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 54090574
+    },
+    {
+      "time": 50.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1509,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 49912424
+    },
+    {
+      "time": 52.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1569,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 42318682
+    },
+    {
+      "time": 54.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1629,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 44053060
+    },
+    {
+      "time": 56.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1689,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 46348914
+    },
+    {
+      "time": 58.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1749,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 48254568
+    },
+    {
+      "time": 60.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1809,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 50642050
+    },
+    {
+      "time": 62.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1869,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 42914145
+    },
+    {
+      "time": 64.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1929,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 45400631
+    },
+    {
+      "time": 66.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 1989,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 46934073
+    },
+    {
+      "time": 68.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 2049,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 49806267
+    },
+    {
+      "time": 70.78333333333333,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 2109,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 51216853
+    },
+    {
+      "time": 72.81666666666666,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 0,
+      "framesTotal": 2170,
+      "missed": 21,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 340,
+        "textures": 12
+      },
+      "heap": 53190431
+    },
+    {
+      "time": 74.81666666666666,
+      "quality": "mobile",
+      "number": 2,
+      "revision": 1,
+      "building": 2,
+      "framesTotal": 2229,
+      "missed": 22,
+      "p95": 33.4,
+      "fps": 29,
+      "resources": {
+        "geometries": 343,
+        "textures": 12
+      },
+      "heap": 54872758
+    },
+    {
+      "time": 76.81666666666666,
+      "quality": "mobile",
+      "number": 3,
+      "revision": 2,
+      "building": 0,
+      "framesTotal": 2289,
+      "missed": 22,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 352,
+        "textures": 12
+      },
+      "heap": 58984710
+    },
+    {
+      "time": 78.81666666666666,
+      "quality": "mobile",
+      "number": 3,
+      "revision": 2,
+      "building": 0,
+      "framesTotal": 2349,
+      "missed": 22,
+      "p95": 33.4,
+      "fps": 30,
+      "resources": {
+        "geometries": 352,
+        "textures": 12
+      },
+      "heap": 61813248
+    }
+  ]
+}

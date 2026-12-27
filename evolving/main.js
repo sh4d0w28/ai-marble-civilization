@@ -1,7 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
 import {assemble} from './grid.js'
 import {Progress} from './progress.js'
-import {RACERS} from '../league.js'
+import {scoreboard} from './board.js'
 import {Race,dt} from './race.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
@@ -12,13 +12,13 @@ const canvas=document.querySelector('canvas'),main=canvas.parentElement
 const make=(tag,css)=>{
  const e=document.createElement(tag);e.style.cssText='position:absolute;'+css;main.append(e);return e
 }
-const label=make('div','top:5%;left:5%;color:#ffe2a9;font:500 3.1cqw "IBM Plex Mono",monospace;text-shadow:0 2px 5px #000')
-const stats=make('pre','bottom:11%;left:5%;padding:8px;background:#21160cdd;font:3cqw monospace')
+const board=clean?null:scoreboard(main)
+const stats=make('pre','top:14%;left:5%;padding:8px;background:#21160cdd;font:3cqw monospace')
 const menu=make('select','bottom:2%;left:5%;padding:7px;color:#fff1da;background:#281b12da;border:1px solid #ffdb9a66;border-radius:6px;font:3.3cqw monospace')
 menu.setAttribute('aria-label','Rendering quality')
 for(const name of ['auto',...Object.keys(profiles)])menu.add(new Option(name[0].toUpperCase()+name.slice(1),name))
 stats.hidden=!params.has('debug')
-label.hidden=menu.hidden=clean
+menu.hidden=clean
 document.body.classList.add('wood')
 document.title='Evolving Wood • Marble Civilization'
 canvas.setAttribute('aria-label','Growing wooden marble race')
@@ -48,7 +48,6 @@ async function start(){
  const quality=new Quality(params,p=>view.setup(layout,p))
  menu.value=quality.choice
  menu.onchange=()=>quality.select(menu.value,true)
- const results=make('div','bottom:12%;left:6%;padding:3% 4%;border-left:3px solid #f4c585;border-radius:5px;background:#1d100be6;white-space:pre;font:500 3.65cqw "IBM Plex Mono",monospace')
  let standings=null
  let race,building=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
  let taps=0,missed=0,framesTotal=0,p95=0,periods=[]
@@ -82,27 +81,20 @@ async function start(){
      }
    }
    if(!manual){
-     const audioBalls=race.balls.map(a=>({speed:a.speed*.34,p:{x:view.director.pan(a.p)},hidden:a.finish!==null}))
-     rolling(audioBalls.reduce((sum,a)=>sum+a.speed,0)/4,audioBalls,time)
+     const audioBalls=race.balls.map(a=>({id:a.id,speed:race.done?0:a.speed*.34,p:{x:view.director.pan(a.p)},hidden:a.finish!==null}))
+     rolling(audioBalls.reduce((sum,a)=>sum+a.speed,0)/4,audioBalls)
      if(building&&taps<2&&reset>=300+78*taps)hit('wood',taps++,.26,false,.32,0)
      while(cursor<race.events.length){
        const e=race.events[cursor++]
        if(e.kind!=='rescue'){
          const a=race.balls.find(a=>a.id===e.id)
-         hit('wood',e.id,.13,false,.24,view.director.pan(a.p))
+         const pan=view.director.pan(a.p)
+         if(e.dv!=null)hit(e.kind==='glass'?'glass':'wood',e.id,Math.min(.5,e.dv),false,e.kind==='glass'?.135:.19,pan)
+         else hit('wood',e.id,.13,false,.20,pan)
        }
      }
    }
-   label.textContent='WOODWORKS  /  '+(1+Math.floor((number-1)/12))+'    HEAT '+((number-1)%12+1)+'/12    '+layout.blocks.length+' BLOCKS'
-   results.hidden=clean||!race.done
-   if(!results.hidden){
-     if(!standings)results.textContent='RETRY  /  NO POINTS'
-     else{
-       const champ=standings.champion,winner=RACERS[champ??race.places[0].id]
-       results.style.borderColor=winner.color
-       results.textContent=(champ===null?'WINNER   ':'CHAMPION   ')+winner.name+'\n'+standings.standings.slice(0,3).map(s=>RACERS[s.id].name.padEnd(9)+s.points+' pts').join('\n')
-     }
-   }
+   board?.(race,number,standings,reset)
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
    if(building)view.assemble(building,(reset-240)/216)
    if(!stats.hidden)stats.textContent+='\np95 '+p95+' ms · '+missed+' missed · rev '+revision
