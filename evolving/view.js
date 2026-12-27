@@ -29,9 +29,37 @@ function geometry(faces){
 function carve(group,block,L,m){
  const {rows,kind}=block
  const surfaces=panels(block)
- for(const type of ['floor','rim','island']){
+ for(const [type,material] of [['floor',m.beech],['rim',m.honey],['island',m.honey],['band',m.red],['outlet',m.dark]]){
    const faces=surfaces.filter(f=>f.type===type).map(f=>f.points)
-   if(faces.length)put(group,geometry(faces),type==='floor'?m.beech:m.honey)
+   if(faces.length)put(group,geometry(faces),material)
+ }
+ for(const {p:[x,y,z],h,r} of block.buttons){
+   disk(group,m.dark,r,h,x,y,z)
+   disk(group,m.red,r*1.01,h*.54,x,y,z)
+   disk(group,m.maple,r*.91,.018*L,x,y+h*.5,z)
+   disk(group,m.red,r*.61,.012*L,x,y+h*.5+.011*L,z)
+   disk(group,m.dark,r*.26,.014*L,x,y+h*.5+.014*L,z)
+ }
+ if(kind==='drop'){
+   const a=rows[0],b=rows.at(-1),mid=rows[rows.length>>1]
+   const beam=(row,y,h,mat)=>{
+     const strip=box(group,mat,...row.point(0,y),.924*L,h*L,.065*L,.045)
+     strip.rotation.y=Math.atan2(row.dx,row.dz)
+   }
+   // Square block with an open outlet below the circular lip.
+   for(const sign of [-1,1]){
+     const wall=box(group,m.honey,...mid.point(sign*.426,.075),.072*L,.97*L,L)
+     wall.rotation.y=Math.atan2(a.dx,a.dz)
+     for(const [h,w,mat] of [[.235,.072,m.maple],[.236,.01,m.dark]]){
+       const ledge=box(group,mat,...mid.point(sign*.426,h+.325),w*L,.012*L,L)
+       ledge.rotation.y=wall.rotation.y
+     }
+   }
+   beam(a,-.365,.73,m.honey)
+   beam(b,.7125,.345,m.honey)
+   beam(b,.885,.014,m.maple)
+   beam(b,-.043,.085,m.honey)
+   return
  }
  const edges=[],skirts=[],inlays=[],cap=[],underside=[],core=[],outline=[]
  const base=(row,sign)=>row.point(sign*(row.width+.072),block.output[1]-row.y-bed)

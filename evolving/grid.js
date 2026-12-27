@@ -1,3 +1,4 @@
+import {funnel} from './funnel.js'
 // Coordinates in cells. Y is up. Sockets lie on half-cell centers.
 // Input height is quantized to 1/20 cell. Surface samples are shared by
 // Rapier and the renderer, including the island inside the fork.
@@ -70,7 +71,16 @@ export function assemble(kinds,L=10){
     const [nx,nz]=directions[dir]
     if((nx?x!==ox+(nx>0?size[0]:0):z!==oz+(nz>0?size[2]:0))||
       Math.abs(last.x-x)+Math.abs(last.z-z)>1e-7)throw Error('Port '+kind)
-    blocks.push({id,kind,origin,size,rotation,input,output:[x,y,z,dir],rows})
+    // Stagger the resilient buttons. The outside part is mortised into
+    // the rail so a marble cannot wedge between a button and the wall.
+    const buttons=[]
+    if(kind==='straight'&&id<12){
+      for(const index of [1,3]){
+        const row=rows[index],sign=(id%2?1:-1)*(index===1?1:-1)
+        buttons.push({p:row.point(.365*sign,.075),r:.078*L,h:.184*L})
+      }
+    }
+    blocks.push({L,id,kind,origin,size,rotation,input,output:[x,y,z,dir],rows,buttons})
   }
   return {blocks,kinds,L,cells}
 }
@@ -83,12 +93,28 @@ export function vault(){
   })
 }
 export function panels(block){
+  if(block.kind==='drop')return funnel(block)
   const faces=[]
   const add=(a,b,c,d,type)=>faces.push({points:[a,b,c,d],type})
   const rows=block.rows
   for(let i=1;i<rows.length;i++){
     const a=rows[i-1],b=rows[i]
-    add(a.point(-a.width),b.point(-b.width),b.point(b.width),a.point(a.width),'floor')
+    // Low raised shoulders lift the outside edge on a bend. The crown
+    // fades out at both sockets so adjacent pieces meet at the same height.
+    const turn=['left','right','bend','bowl'].includes(block.kind)
+    if(turn||['tunnel','bridge','long'].includes(block.kind)){
+      const profile=(row,j,u)=>{
+        const t=j/(rows.length-1)
+        const bank=turn?((block.kind==='right'?1:-1)*u>0?.072:.018):.052
+        const height=j===0||j===rows.length-1?0:bank*Math.sin(pi*t)**2*Math.max(0,(Math.abs(u)-.4)/.6)
+        return row.point(row.width*u,height)
+      }
+      const offsets=[-1,-.4,.4,1]
+      for(let j=1;j<offsets.length;j++){
+        const u=offsets[j-1],v=offsets[j]
+        add(profile(a,i-1,u),profile(b,i,u),profile(b,i,v),profile(a,i-1,v),'floor')
+      }
+    }else add(a.point(-a.width),b.point(-b.width),b.point(b.width),a.point(a.width),'floor')
     for(const sign of [-1,1]){
       function wall(field,h,type){
         const u=sign*a[field],v=sign*b[field]

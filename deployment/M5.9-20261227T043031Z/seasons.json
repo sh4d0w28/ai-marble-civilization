@@ -1,0 +1,44 @@
+{
+  "completed": 1200,
+  "assisted": 3,
+  "voids": 1,
+  "splitHeats": 1100,
+  "both": 1098,
+  "left": 4394,
+  "right": 4406,
+  "caps": 60,
+  "changes": 932,
+  "champions": 100,
+  "maxSeconds": 75.00833333333333,
+  "maxBlocks": 28,
+  "events": [
+    {
+      "seed": 3,
+      "number": 3,
+      "attempt": 0,
+      "rescues": 1
+    },
+    {
+      "seed": 87,
+      "number": 5,
+      "attempt": 0,
+      "rescues": 1
+    },
+    {
+      "seed": 87,
+      "number": 8,
+      "attempt": 0,
+      "fail": {
+        "kind": "right",
+        "index": 20,
+        "p": {
+          "x": -3.0671980381011963,
+          "y": 23.103893280029297,
+          "z": 126.26115417480469
+        },
+        "t": 75.00833333333333
+      },
+      "rescues": 3
+    }
+  ]
+}

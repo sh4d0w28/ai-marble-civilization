@@ -4,6 +4,22 @@ Eight equal Rapier spheres race through maple channels at 120 simulation steps p
 
 The first season starts at seed 17. Use `&seed=87` for an isolated run. Each championship advances the seed, resets the course and starts a fresh twelve-heat standings table. New courses vary the far side of the starter and grow by one or two modules between finishes. When the available additions exceed the space or travel budget, growth pauses until the next season. The course stays within 7 by 13 cells and 28 running modules. The collision mesh, slopes, shared ports and wall surfaces all come from grid.js. Supports and trim are scenery.
 
+## M5.9 · Track variety and overhead pickup
+
+The first race includes [round bumpers](../deployment/M5.9-20261227T043031Z/5.3.jpg) and a [funnel](../deployment/M5.9-20261227T043031Z/13.2.jpg). Curves and long channels have gently raised shoulders. The bumpers rebound passively. The same mesh drives the funnel surface and its lower exit. The drop keeps its existing footprint and saved game identifier. The [pickup](../deployment/M5.9-20261227T043031Z/pickup.jpg) carries the marbles [beneath the crossbars](../deployment/M5.9-20261227T043031Z/loaded.jpg) until [release](../deployment/M5.9-20261227T043031Z/reload.jpg). The transfer is animated after the finish sensor records each time.
+
+[Compare the overhead paths](../deployment/M5.9-20261227T043031Z/trajectories.svg) of the same eight racers on seed 17. The table covers the first two heats of seeds 1–24. Every 100 ms we measured the distance from each active marble to the nearest outside rail on its current module, excluding start and finish. A gap of less than half a marble radius counted as near. Passes are pairwise reversals between successive gate orders. Lead changes use the first marble across successive gates.
+
+| Layout | Near a rail | Passes | Lead changes | Mean duration |
+| --- | ---: | ---: | ---: | ---: |
+| [M5.8](../deployment/M5.9-20261227T043031Z/before.json) | 60.1% | 910 | 61 | 35.5 s |
+| [30% steeper ordinary descents](../deployment/M5.9-20261227T043031Z/steep.json) | 59.0% | 907 | 52 | 30.7 s |
+| [M5.9](../deployment/M5.9-20261227T043031Z/spread.json) | 25.9% | 1,535 | 110 | 37.6 s |
+
+All 48 M5.9 comparison races finished without assistance. Slot 1 won 23 of them, so grid position still matters. Grid assignments rotate across each season. In [100 full seasons](../deployment/M5.9-20261227T043031Z/seasons.json), the guided island saw traffic on both sides in 1,098 of 1,100 heats. Three attempts needed recovery pushes, including one timeout on seed 87, heat 8. The retry succeeded.
+
+Run `node evolving/spread.mjs evolving 48` for the current sample. Pass an earlier checkout's evolving directory under the same node_modules tree to measure it. Use `node evolving/trajectories.mjs path/to/earlier/evolving > trajectories.svg` for the overlay. [Public browser test](../deployment/M5.9-20261227T043031Z/public-browser.log) · [Automated tests](../deployment/M5.9-20261227T043031Z/full.log) · [Desktop capture](../deployment/M5.9-20261227T043031Z/media.json)
+
 ## M5.8 · Finish and return
 
 [Watch heat one](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=17) and tap the track to enable sound. The camera switches to the finish on the last approach. The checkerboard now straddles the existing timing sensor. Rapier determines the crossing time. Each marble then follows an animated pickup into the suspended maple carrier. The nine-second transfer after the last crossing includes the lift, construction and a close view of the release. The next physics world supplies the actual landing coordinates. The regular viewer and the clean feed use the same shots.
@@ -27,9 +43,9 @@ The tabletop stays at grid height zero. Each turn and end bears on a pier. Strai
 ## Verification
 
 - Run `node --test evolving/*.test.js` for module traversal, rotating draws, quality fallback, save recovery, cap and rebuild checks.
-- [Starter results](races.json) cover 2,000 heats, 1,997 without assistance. Fork passages split 8,011 to 7,989. Slots zero and one won 1,633 races. Each color gets three of those starts per season. Single-race odds remain strongly dependent on position.
-- Run `node evolving/seasons.mjs` for [100 seeded seasons](seasons.json). The real scoring and retry code delivered 1,200 scored heats in 1,201 attempts, 932 extensions and 100 champions. Seed 87 timed out on heat eight despite three pushes. It retried successfully. 60 seasons reached a growth limit before their last heat.
-- Use `npm start` and open `/evolving/`. For a staged review, build the M5 base first, then run `node evolving/package.mjs M5.8-YYYYMMDDTHHMMSSZ` with a real UTC release ID. Write that ID to `captures/evo/5.8.id` and run `node evolving/browser.mjs 5.8`. The test uses a disposable Chrome profile.
+- Historical [starter results](races.json) cover 2,000 heats, 1,997 without assistance. Fork passages split 8,011 to 7,989. Slots zero and one won 1,633 races. Each color gets three of those starts per season. Single-race odds remain strongly dependent on position.
+- Run `node evolving/seasons.mjs` to repeat the full-season checks. The following [historical run](seasons.json) predates M5.9. The real scoring and retry code delivered 1,200 scored heats in 1,201 attempts, 932 extensions and 100 champions. Seed 87 timed out on heat eight despite three pushes. It retried successfully. 60 seasons reached a growth limit before their last heat.
+- Use `npm start` and open `/evolving/`. For a staged review, build the M5 base first, then run `node evolving/package.mjs M5.9-YYYYMMDDTHHMMSSZ` with a real UTC release ID. Write that ID to `captures/evo/5.9.id` and run `node evolving/browser.mjs 5.9`. The test uses a disposable Chrome profile.
 
 ## Mobile presentation
 
@@ -37,7 +53,7 @@ Use [clean video](https://stat.edushm.com/marble-civilization/?wood=evolving&qua
 
 The M5.5 [desktop test](../deployment/M5.5-20261227T020942Z/desktop.json) used Chrome on macOS at the Mobile setting for 72 seconds. The viewer delivered 2,168 frames and missed 10 deadlines including startup. The [encoded sample](../deployment/M5.5-20261227T020942Z/media.json) delivered 2,159 of 2,162 expected frames with stereo audio. Removing a second rate limit from the recorder reduced the shortfall from 1.064% to 0.139%. The camera uses a moving crop of the cached color and depth maps with full-resolution marbles. The short run covers two extensions. It cannot predict sustained phone performance.
 
-Run `node evolving/capture.mjs 48 5.8` against the staged release. For phone acceptance, use the [diagnostic viewer](https://stat.edushm.com/marble-civilization/?wood=evolving&quality=mobile&debug=1) while capturing on the P30 Pro for an hour. Log the effective preset, missed deadlines, recorded frames, memory, device heat and battery at start, 30 and 60 minutes. Record any throttling or automatic quality changes. Phone acceptance is pending.
+Run `node evolving/capture.mjs 50 5.9` against the staged release. For phone acceptance, use the [diagnostic viewer](https://stat.edushm.com/marble-civilization/?wood=evolving&quality=mobile&debug=1) while capturing on the P30 Pro for an hour. Log the effective preset, missed deadlines, recorded frames, memory, device heat and battery at start, 30 and 60 minutes. Record any throttling or automatic quality changes. Phone acceptance is pending.
 
 ## M5.8 release checks
 

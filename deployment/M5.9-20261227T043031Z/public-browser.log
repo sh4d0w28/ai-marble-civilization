@@ -1,0 +1,26 @@
+finish 29.866666666666667 1 finish 0
+pickup 30.525 1 finish 1
+loaded 36.016666666666666 1 finish 8
+return 38.416666666666664 1 return 8
+build 40.81666666666666 1 build 8
+reload 43.108333333333334 1 reload 8
+65 2 16 0 0
+76 2 16 0 0
+110 3 17 0 0
+154 4 18 0 0
+190 4 18 0 7
+expanded 6 [
+  'start',    'fork',     'straight',
+  'left',     'straight', 'left',
+  'drop',     'right',    'mill',
+  'right',    'tunnel',   'straight',
+  'right',    'straight', 'isle',
+  'right',    'left',     'left',
+  'straight', 'fork',     'left',
+  'finish'
+]
+resumed 7 6
+resource samples [[7,17,6,22,12,451],[17,2654435786,4,19,12,394],[27,1013904259,2,17,12,376],[37,3668340028,0,15,12,370]]
+mobile · 30 fps · 720×1280
+15 blocks · 0 rescues
+p95 33.4 ms · 9 missed · rev 0

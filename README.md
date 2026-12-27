@@ -4,11 +4,13 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
-## M5.1–M5.8 · Evolving Wooden World
+## M5.1–M5.9 · Evolving Wooden World
 
 [Open the new track](https://stat.edushm.com/marble-civilization/?wood=evolving) or use [local development](http://127.0.0.1:5179/evolving/). Select Auto, Battery, Mobile, High or Ultra. Add `&debug=1` for measurements or `&hud=0` for a clean feed. Tap the track to toggle audio. See the [feature brief](marble-civilization-feature-request.md).
 
 [Try the paddle wheel and splitter from heat one](https://stat.edushm.com/marble-civilization/?wood=evolving&seed=17) without replacing your saved course. The first heat has a paddle wheel, then a guided island opens in heat two. Leave the HUD on for race timing and points. The finish camera stays with the line until the last crossing, then a wooden lift takes the eight marbles back to the start. Audio has quiet gaps between brief rolling contacts, impacts and construction taps.
+
+[Compare marble paths before and after M5.9](deployment/M5.9-20261227T043031Z/trajectories.svg). The wooden course now has staggered round bumpers, gently banked shoulders and a funnel that feeds a lower channel. The pickup bars hold the marbles underneath.
 
 See [growth rules, saved games and results](evolving/README.md).
 

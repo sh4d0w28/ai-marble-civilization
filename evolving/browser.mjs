@@ -1,3 +1,8 @@
+import R from '@dimforge/rapier3d-compat'
+import {Race,dt} from './race.js'
+import {assemble} from './grid.js'
+import {initial} from './growth.js'
+import {releaseAt} from './return.js'
 import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -28,30 +33,43 @@ try{
    assert.equal(await p.locator('canvas').evaluate(c=>c.width),width)
  }
  await shot('start')
- let landed
- for(const t of [8,16,24,24.8,31,32.1,33,35,36.7,38,39.4,39.8,39.875,41,65,68,76,110,154,190]){
+ // Compute the expected cut points independently of the browser clock.
+ await R.init()
+ const heat=new Race(assemble(initial(17)),17,1,8)
+ while(!heat.done)heat.tick()
+ const first=heat.places[0].finish,end=heat.time,start=(heat.ticks+releaseAt+.01)*dt
+ heat.free()
+ for(const t of [5.3,13.2,14.6,18,24]){
+   assert.equal((await draw(t)).phase,'race')
+   await shot(t)
+ }
+ const frame=async(t,phase,key)=>{
+   const s=await draw(t)
+   console.log(key,s.time,s.number,s.phase,s.places.length)
+   assert.equal(s.phase,phase)
+   await shot(key)
+   return s
+ }
+ await frame(first-.2,'finish','finish')
+ await frame(first+.46,'finish','pickup')
+ const results=await frame(end+1.2,'finish','loaded')
+ assert.equal(results.standings.standings.reduce((a,b)=>a+b.points,0),39)
+ assert.equal(await p.textContent('.timing aside span'),'FINISH ORDER')
+ assert.equal(await p.textContent('.timing article:first-child small'),(Math.round(first*100)/100).toFixed(2)+'s')
+ await frame(end+3.6,'return','return')
+ assert.equal(await p.textContent('.timing aside span'),'SEASON STANDINGS')
+ await frame(end+6,'build','build')
+ await frame(end+8.3,'reload','reload')
+ const landed=await draw(start-.1),released=await draw(start)
+ assert.equal(released.number,2)
+ assert.equal(released.phase,'race')
+ assert.deepEqual(released.display,landed.display)
+ assert.ok(released.layout.includes('isle'))
+ for(const t of [65,76,110,154,190]){
    const s=await draw(t)
    console.log(t,s.number,s.layout.length,s.rescues,s.places.length)
-   if(t===24.8||t===32.1)assert.equal(s.phase,'finish')
-   if(t===33||t===35)assert.equal(s.phase,'return')
-   if(t===36.7)assert.equal(s.phase,'build')
-   if(t===38||t===39.4)assert.equal(s.phase,'reload')
-   if(t===39.8)landed=s.display
-   if(t===39.875){
-     assert.equal(s.number,2)
-     assert.equal(s.phase,'race')
-     assert.deepEqual(s.display,landed)
-   }
-   if(t===31)assert.equal(s.standings.standings.reduce((a,b)=>a+b.points,0),39)
-   if(t===31){
-     assert.equal(await p.textContent('.timing aside span'),'FINISH ORDER')
-     assert.equal(await p.textContent('.timing article:first-child small'),(Math.round(s.places[0].finish*100)/100).toFixed(2)+'s')
-   }
-   if(t===33)assert.equal(await p.textContent('.timing aside span'),'SEASON STANDINGS')
-   if(t===41)assert.ok(s.layout.includes('isle'))
-   if([16,24.8,31,32.1,33,35,39.4,65,68,110,190].includes(t))await shot(t)
  }
- const after=await draw(295)
+ const after=await draw(331)
  assert.ok(after.revision>=5 && after.saved)
  console.log('expanded',after.revision,after.layout)
  await p.reload()
@@ -72,7 +90,7 @@ try{
  await p.goto(url+'?wood=evolving&hud=0&manual&seed=17')
  await ready()
  assert.equal(await p.locator('.timing,button:visible,select:visible').count(),0)
- for(const [t,phase] of [[25,'finish'],[34,'return'],[39,'reload']])assert.equal((await draw(t)).phase,phase)
+ for(const [t,phase] of [[first,'finish'],[end+3,'return'],[end+8,'reload']])assert.equal((await draw(t)).phase,phase)
  await p.goto(url+'?wood=evolving&debug=1')
  await ready()
  await p.tap('#sound')

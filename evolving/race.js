@@ -28,6 +28,11 @@ export class Race{
     w.createCollider(layout.surface.setFriction(.14).setRestitution(.09))
     this.queue=new R.EventQueue(true)
     this.contacts=new Map()
+    for(const block of layout.blocks)for(const {p,r,h} of block.buttons){
+      const button=w.createCollider(R.ColliderDesc.cylinder(h/2,r).setTranslation(...p)
+        .setFriction(.055).setRestitution(.62).setRestitutionCombineRule(R.CoefficientCombineRule.Max))
+      this.contacts.set(button.handle,'button')
+    }
     this.mills=layout.blocks.filter(b=>b.kind==='mill'||b.kind==='isle').map(block=>{
       const wheel=block.kind==='mill',shape=wheel?mill:guide
       const phase=(seed%31)*.19+number*.49+block.id
@@ -72,8 +77,8 @@ export class Race{
     this.queue.drainContactForceEvents(e=>{
       const x=this.contacts.get(e.collider1()),y=this.contacts.get(e.collider2())
       const a=typeof x==='object'?x:y
-      if(!a||a==='paddle'||this.time-a.last<.10)return
-      const kind=x==='paddle'||y==='paddle'?'paddle':x&&y?'glass':'wall'
+      if(typeof a!=='object'||this.time-a.last<.10)return
+      const kind=x==='button'||y==='button'?'bumper':x==='paddle'||y==='paddle'?'paddle':x&&y?'glass':'wall'
       const dv=e.totalForceMagnitude()*dt/(a.mass*L)
       if(dv<(kind==='wall'?.22:.08))return
       this.events.push({kind,id:a.id,t:this.time,dv})

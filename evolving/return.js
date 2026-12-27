@@ -8,6 +8,8 @@ export const rebuildAt=660,releaseAt=1080
 const smooth=T.MathUtils.smoothstep
 const vec=(...p)=>new T.Vector3(...p)
 const up=vec(0,1,0)
+const headroom=.235
+export const beamClearance=headroom+.184
 const slotPosition=i=>vec((i%4-1.5)*.209,0,i<4?.124:-.124)
 
 // The finish occupies its own clear column. Keep the carrier within that
@@ -46,14 +48,19 @@ export function journey(race,seconds,waiting){
    const seat=slotPosition(index).multiplyScalar(L).applyAxisAngle(up,angle).add(position)
    const elapsed=race.time-(a.finish??race.time)+seconds
    const lift=smooth(elapsed,.13,1.12)
+   const gather=smooth(elapsed,.28,.92)
    if(!race.voided){
      const coast=.155*L*smooth(elapsed,0,.28)
      p.addScaledVector(forward,coast).y-=.1*coast
    }
-   p.lerp(seat,lift)
-   p.y+=Math.sin(lift*Math.PI)*.18*L
+   // Lift clear of the rim before traversing the channel. All loaded
+   // marbles hang below the solid crossbars throughout the transfer.
+   const low=p.y
+   p.lerp(seat,gather)
+   p.y=T.MathUtils.lerp(low,seat.y,smooth(elapsed,.08,.96))
    if(feed>0)p.lerp(targets[index].p,feed)
-   return {id:a.id,p,seat,grip:feed<1,spin:lift+feed}
+   const grip=smooth(elapsed,0,.08)*(1-smooth(seconds,8.55,8.89))
+   return {id:a.id,p,seat,grip,spin:lift+feed}
  })
  return {position,angle,balls,phase,forward,focus,visible:near||race.done||!!seconds}
 }
@@ -62,49 +69,39 @@ export function carriage(live,L,m){
  const rack=new T.Group()
  live.add(rack)
  rack.scale.setScalar(L)
- // Open maple cradle with walnut runners, individual seats and cable stays.
+ // Two maple crossbars carry eight telescoping pickups. Each terminates
+ // at the top of the glass. There is no deck in the transfer path.
  for(const side of [-1,1]){
-   // Bore real openings through the deck for the sliding cups.
-   const plank=new T.Shape()
-   plank.moveTo(-.46,-.108)
-   plank.lineTo(.46,-.108);plank.lineTo(.46,.108);plank.lineTo(-.46,.108);plank.closePath()
-   for(let i=0;i<4;i++){
-     const hole=new T.Path()
-     hole.absarc(slotPosition(i).x,0,.089,0,2*Math.PI,true)
-     plank.holes.push(hole)
-   }
-   const deck=new T.ExtrudeGeometry(plank,{depth:.064,bevelSize:.003,bevelThickness:.004,bevelSegments:2})
-   put(rack,deck,m.honey,0,-.113,side*.124).rotation.x=-Math.PI/2
-   box(rack,m.dark,0,-.077,side*.232,.93,.052,.021,.009)
-   box(rack,m.red,side*.44,-.041,0,.052,.091,.5,.018)
-   for(const z of [-.19,.19]){
-     disk(rack,m.maple,.027,.031,side*.44,.016,z)
-     disk(rack,m.dark,.005,14,side*.44,7,z)
+   box(rack,m.honey,0,.254,side*.124,.91,.068,.146,.016)
+   box(rack,m.dark,0,.264,side*.198,.897,.015,.007,.003)
+   box(rack,m.red,side*.436,.251,0,.052,.08,.425,.014)
+   for(const z of [-.15,.15]){
+     disk(rack,m.maple,.024,.032,side*.436,.299,z)
+     disk(rack,m.dark,.006,14,side*.436,7.31,z)
    }
  }
  const pickups=Array.from({length:8},(_,i)=>{
-   const s=slotPosition(i)
-   const lip=put(rack,new T.TorusGeometry(.091,.007,6,24),m.maple,s.x,-.034,s.z)
-   lip.rotation.x=Math.PI/2
-   const grip=disk(live,m.red,L*.073,L*.024,0,0,0)
-   const rod=disk(live,m.dark,L*.009,1,0,0,0)
+   const {x,z}=slotPosition(i)
+   disk(rack,m.dark,.052,.038,x,.203,z)
+   disk(rack,m.maple,.047,.012,x,.291,z)
+   disk(rack,m.red,.024,.012,x,.301,z)
+   const grip=put(live,new T.CylinderGeometry(.032*L,.057*L,.034*L,24),m.red)
+   const rod=disk(live,m.dark,L*.015,1,0,0,0)
    return {grip,rod}
  })
  return state=>{
    rack.visible=state.visible
-   rack.position.copy(state.position)
+   rack.position.copy(state.position).y+=headroom*L
    rack.rotation.y=state.angle
    for(const {id,p,seat,grip:engaged} of state.balls){
      const {grip,rod}=pickups[id]
-     grip.visible=!!engaged
-     rod.visible=!!engaged&&seat.distanceToSquared(p)>.001
+     grip.visible=rod.visible=!!engaged
      if(!engaged)continue
-     grip.position.copy(p).y-=radius*L*.88
-     const offset=vec(0,0,-.089*L).applyAxisAngle(up,state.angle)
-     const base=seat.clone().add(offset).addScaledVector(up,-.08*L)
-     const foot=grip.position.clone().addScaledVector(offset,.8)
-     const delta=foot.clone().sub(base)
-     rod.position.lerpVectors(foot,base,.5)
+     const base=seat.clone().addScaledVector(up,beamClearance*L)
+     const tip=p.clone().addScaledVector(up,(radius+.009)*L)
+     grip.position.lerpVectors(base,tip,engaged)
+     const delta=grip.position.clone().sub(base)
+     rod.position.lerpVectors(grip.position,base,.5)
      rod.scale.y=delta.length()
      rod.quaternion.setFromUnitVectors(up,delta.normalize())
    }

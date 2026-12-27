@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const release=process.argv[2]
-assert.match(release,/^M(?:5\.[1-8]|6|7)-\d{8}T\d{6}Z$/)
+assert.match(release,/^M(?:5\.[1-9]|6|7)-\d{8}T\d{6}Z$/)
 const dir='deployment/'+release
 const sha=b=>createHash('sha256').update(b).digest('hex')
 async function bundle(entry,name){
