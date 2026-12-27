@@ -29,7 +29,7 @@ function verify(blocks){
 }
 
 test('all running modules have an in-grid supporting path, independent of cell size',()=>{
- for(const kind of Object.keys(catalogue).filter(k=>!['start','finish','support'].includes(k))){
+ for(const kind of Object.keys(catalogue).filter(k=>!['start','finish','support','splitter','lanePair','merger'].includes(k))){
    const kinds=['start',kind,'finish']
    assert.deepEqual(verify(assemble(kinds,10).blocks),verify(assemble(kinds,20).blocks))
  }
@@ -44,7 +44,7 @@ test('100 evolving seeds keep the starter wall fixed and bridge the open bays',(
      kinds=p.kinds
      const piers=verify(assemble(kinds).blocks)
      assert.deepEqual(piers.filter(p=>p.owner<=9),start)
-     assert.ok(piers.length<kinds.length)
+     assert.ok(piers.length<=assemble(kinds).cells.size)
    }
  }
 })

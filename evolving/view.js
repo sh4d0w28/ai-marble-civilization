@@ -27,6 +27,7 @@ function geometry(faces){
  return geom
 }
 function carve(group,block,L,m){
+ if(block.lanes){for(const lane of block.lanes)carve(group,lane,L,m);return}
  const {rows,kind}=block
  const surfaces=panels(block)
  for(const [type,material] of [['floor',m.route??m.beech],['rim',m.honey],['island',m.honey],['band',m.red],['outlet',m.dark]]){

@@ -4,7 +4,7 @@ The Foundry began as an autonomous marble league for a vertical screen. Eight ma
 
 See the [implementation plan and milestone goals](IMPLEMENTATION_PLAN.md) for the path from this prototype to an unattended vertical broadcast.
 
-## M5.1–M5.11 · Evolving Wooden World
+## M5.1–M5.12 · Evolving Wooden World
 
 [Open the new track](https://stat.edushm.com/marble-civilization/?wood=evolving) or use [local development](http://127.0.0.1:5179/evolving/). Select Auto, Battery, Mobile, High or Ultra. Add `&debug=1` for measurements or `&hud=0` for a clean feed. Tap the track to toggle audio. See the [feature brief](marble-civilization-feature-request.md).
 
@@ -15,6 +15,8 @@ Broadcast alternates the wide view with short close-ups of two marbles closing o
 [Compare marble paths before and after M5.9](deployment/M5.9-20261227T043031Z/trajectories.svg). The wooden course now has staggered round bumpers, gently banked shoulders and a funnel that feeds a lower channel. The pickup bars hold the marbles underneath. With sound enabled, each cup makes a soft pop as it grips the glass. The camera checks the view of the finish for every layout.
 
 From M5.10 onward the evolving viewer checks for deployments every 30 seconds. It switches between heats in the same browser tab. Refresh an older open viewer once to get this behavior. Append `&updates=0` to stay on the current build until manual reload.
+
+M5.12 adds a splitter, two independent equal-length paths made of separate grid-aligned wooden blocks, and a merger. Both paths share the same drop and timing gates. Heavier, faster glass runs at around twice the previous physical pace. Old saved layouts finish their current championship without losing points; the new starter appears at the next championship. Open an isolated seed to see the new route immediately once the release is published.
 
 See [growth rules, saved games and results](evolving/README.md).
 

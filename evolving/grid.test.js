@@ -14,7 +14,7 @@ test('grid dimensions, endpoints and overlaps',()=>{
  assert.throws(()=>assemble(['start','left','left','left','finish']),/Overlap/)
  assert.throws(()=>assemble(['start','unknown','finish']))
 })
-for(const kind of Object.keys(catalogue).filter(k=>!['start','finish','support'].includes(k))){
+for(const kind of Object.keys(catalogue).filter(k=>!['start','finish','support','splitter','lanePair','merger'].includes(k))){
  test('single rigid marble crosses '+kind,()=>{
    const race=new Race(assemble(['start',kind,'finish']),1)
    try{

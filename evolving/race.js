@@ -4,6 +4,11 @@ import {dice} from '../m4/feeder.js'
 import {mill,guide,angle,arms,pivot,rotation} from './mill.js'
 import {panels,radius,finishOffset} from './grid.js'
 export const dt=1/120
+// A physical pace calibration: gravity and launch velocity—not playback—
+// make the glass respond more quickly to the same fixed geometry. Keep the
+// wall clock and scoring step unchanged. Friction remains dimensionless.
+export const pace={gravity:16,launch:2,linearDamping:.54,angularDamping:.36,
+  glassRestitution:.28,woodRestitution:.055,buttonRestitution:.52,mechanisms:1.8}
 const vec=([x,y,z])=>({x,y,z})
 function surface(layout){
   const points=[],indices=[],lookup=new Map()
@@ -22,15 +27,15 @@ export class Race{
     this.layout=layout
     this.seed=seed;this.number=number
     const L=layout.L,r=L*radius,rand=dice(seed^Math.imul(number,65473)^attempt)
-    const w=this.world=new R.World({x:0,y:-4*L,z:0})
+    const w=this.world=new R.World({x:0,y:-pace.gravity*L,z:0})
     w.timestep=dt;w.numSolverIterations=2;w.maxCcdSubsteps=3
     layout.surface??=surface(layout)
-    w.createCollider(layout.surface.setFriction(.14).setRestitution(.09))
+    w.createCollider(layout.surface.setFriction(.14).setRestitution(pace.woodRestitution))
     this.queue=new R.EventQueue(true)
     this.contacts=new Map()
     for(const block of layout.blocks)for(const {p,r,h} of block.buttons){
       const button=w.createCollider(R.ColliderDesc.cylinder(h/2,r).setTranslation(...p)
-        .setFriction(.055).setRestitution(.62).setRestitutionCombineRule(R.CoefficientCombineRule.Max))
+        .setFriction(.055).setRestitution(pace.buttonRestitution).setRestitutionCombineRule(R.CoefficientCombineRule.Max))
       this.contacts.set(button.handle,'button')
     }
     this.mills=layout.blocks.filter(b=>b.kind==='mill'||b.kind==='isle').map(block=>{
@@ -58,13 +63,13 @@ export class Race{
       const col=slot%4,back=slot>>2
       const x=(count===1?.38:.2+col*.2)+.022*(rand()-.5),z=.66-.34*back
       const b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x*L,(5.65-.1*z+radius+.01)*L,z*L)
-        .setLinearDamping(.27).setAngularDamping(.18).setCcdEnabled(true))
-      const c=w.createCollider(R.ColliderDesc.ball(r).setDensity(2.5).setFriction(.12).setRestitution(.38)
+        .setLinearDamping(pace.linearDamping).setAngularDamping(pace.angularDamping).setCcdEnabled(true))
+      const c=w.createCollider(R.ColliderDesc.ball(r).setDensity(2.5).setFriction(.12).setRestitution(pace.glassRestitution)
         .setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS),b)
       const mass=b.mass()
       c.setContactForceEventThreshold(.065*mass*L/dt)
       this.contacts.set(c.handle,{id:ids[slot],mass,last:-1})
-      b.setLinvel({x:(rand()-.5)*.13*L,y:0,z:(.3+rand()*.15)*L},true)
+      b.setLinvel({x:(rand()-.5)*.13*L*pace.launch,y:0,z:(.3+rand()*.15)*L*pace.launch},true)
       return {b,id:ids[slot],slot,p:b.translation(),index:0,last:0,best:0,finish:null,branch:0,routes:{},splits:[],speed:0}
     })
   }
@@ -72,7 +77,7 @@ export class Race{
     if(this.done)return
     const {blocks,L}=this.layout
     this.time=++this.ticks*dt
-    for(const m of this.mills)m.body.setNextKinematicRotation(rotation(angle(m.block,m.phase,this.time)))
+    for(const m of this.mills)m.body.setNextKinematicRotation(rotation(angle(m.block,m.phase,this.time*pace.mechanisms)))
     this.world.step(this.queue)
     this.queue.drainContactForceEvents(e=>{
       const x=this.contacts.get(e.collider1()),y=this.contacts.get(e.collider2())
@@ -96,6 +101,11 @@ export class Race{
         a.branch ||= a.routes[a.index]
       }
       if(remaining<=(block.kind==='finish'?finishOffset:0)){
+        if(block.kind==='splitter'||block.kind==='lanePair'){
+          const side=((p.x/L-row.x)*row.dz-(p.z/L-row.z)*row.dx)>0?1:-1
+          a.routes[a.index]=side
+          if(block.kind==='splitter')a.branch=side
+        }
         if(block.kind==='finish'){
           a.finish=this.time;a.speed=0;a.b.setEnabled(false)
           this.places.push({id:a.id,finish:a.finish,slot:a.slot,branch:a.branch})
@@ -113,7 +123,9 @@ export class Race{
       }
       const timeout=block.kind==='mill'||block.kind==='isle'?16:8
       if(this.time-a.last>timeout){
-        const near=block.rows.reduce((r,s)=>Math.hypot(s.x-p.x/L,s.z-p.z/L)<Math.hypot(r.x-p.x/L,r.z-p.z/L)?s:r)
+        const lane=block.lanes?.find(l=>l.side===a.routes[a.index-1])
+        const route=lane?.rows??block.rows
+        const near=route.reduce((r,s)=>Math.hypot(s.x-p.x/L,s.z-p.z/L)<Math.hypot(r.x-p.x/L,r.z-p.z/L)?s:r)
         const push=a.b.mass()*L*.34
         a.b.applyImpulse({x:near.dx*push,y:0,z:near.dz*push},true)
         this.events.push({kind:"rescue",index:a.index,x:p.x,z:p.z});this.rescues++;a.last=this.time

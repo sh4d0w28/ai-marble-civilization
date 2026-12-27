@@ -1,11 +1,17 @@
 import {foundation} from './foundation.js'
-import {starter,assemble} from './grid.js'
+import {starter,legacyStarter,assemble} from './grid.js'
 import {dice} from '../m4/feeder.js'
 
-export function initial(seed){
- const kinds=starter.slice()
+export function legacyInitial(seed){
+ const kinds=legacyStarter.slice()
  if(seed%3===1)kinds.splice(10,2,'long','straight')
  if(seed%3===0)kinds.splice(10,2,'bridge')
+ return kinds
+}
+export function initial(seed){
+ const kinds=starter.slice()
+ if(seed%3===1)kinds.splice(11,2,'long','straight')
+ if(seed%3===0)kinds.splice(11,2,'bridge')
  return kinds
 }
 export function propose(kinds,seed,revision){
@@ -54,8 +60,8 @@ export function validate(kinds){
   const {blocks}=assemble(kinds)
   const xs=blocks.flatMap(b=>[b.origin[0],b.origin[0]+b.size[0]])
   const zs=blocks.flatMap(b=>[b.origin[2],b.origin[2]+b.size[2]])
-  if(Math.max(...xs)-Math.min(...xs)>7||Math.max(...zs)-Math.min(...zs)>13||blocks.length>28)throw Error('Size limit')
-  if(blocks.some(b=>b.rows.some(r=>(b.kind==='fork'||b.kind==='isle')&&r.width-r.split<.3)))throw Error('Lane clearance')
+  if(Math.max(...xs)-Math.min(...xs)>7||Math.max(...zs)-Math.min(...zs)>13||blocks.reduce((n,b)=>n+(b.lanes?.length||1),0)>28)throw Error('Size limit')
+  if(blocks.some(b=>b.rows.some(r=>(['fork','isle','splitter','lanePair','merger'].includes(b.kind))&&r.width-r.split<.3)))throw Error('Lane clearance')
   // Keep a running surface reachable from above. A tower must never
   // pass through a lower lane, even when the occupied Y cells differ.
   const columns=new Set()

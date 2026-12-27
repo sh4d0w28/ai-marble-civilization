@@ -1,0 +1,48 @@
+✔ physical split and merge connect identical-length separate modular paths (9765.316176ms)
+✔ real glass races split into both equal paths and finish (16037.076431ms)
+✔ all running modules have an in-grid supporting path, independent of cell size (320.732692ms)
+✔ 100 evolving seeds keep the starter wall fixed and bridge the open bays (15392.302035ms)
+✔ the hollow portal follows the same roof as the physics mesh (4.061961ms)
+✔ grid dimensions, endpoints and overlaps (41.209641ms)
+✔ single rigid marble crosses straight (542.885328ms)
+✔ single rigid marble crosses left (371.983885ms)
+✔ single rigid marble crosses right (678.790936ms)
+✔ single rigid marble crosses narrow (108.198725ms)
+✔ single rigid marble crosses long (137.570314ms)
+✔ single rigid marble crosses run (45.754304ms)
+✔ single rigid marble crosses tunnel (120.687435ms)
+✔ single rigid marble crosses bridge (170.173927ms)
+✔ single rigid marble crosses wide (117.533172ms)
+✔ single rigid marble crosses fork (90.350749ms)
+✔ single rigid marble crosses isle (116.348336ms)
+✔ single rigid marble crosses mill (26.070941ms)
+✔ single rigid marble crosses weave (83.516481ms)
+✔ single rigid marble crosses bend (309.175935ms)
+✔ single rigid marble crosses drop (34.163315ms)
+✔ single rigid marble crosses shaft (23.089664ms)
+✔ single rigid marble crosses bowl (156.947966ms)
+✔ quality steps down after overload then returns only to selected ceiling (30.109109ms)
+✔ all colors share the two leading slots equally over a season (705.571639ms)
+✔ grow five times, reload each heat, keep points and recover the backup (411.05523ms)
+✔ voided heats award nothing and repeated failures return to the starter (24.403146ms)
+✔ seeded construction holds at the cap and rebuilds once after heat twelve (10724.968448ms)
+✔ heavier glass clears the starter at about twice the M5.11 physical pace (3935.802896ms)
+✔ eight real trajectories rebound at buttons and descend through the throat (1689.590287ms)
+✔ raised shoulders preserve flat sockets and leave the rail higher than the glass (1.390592ms)
+✔ the lift keeps all eight spheres below the lowest part of the wooden carrier (861.735001ms)
+✔ finish camera clears the rail edges, blocks and lift on 100 growing layouts (7231.06792ms)
+✔ a slow physical mill and guided island pass eight marbles and log real contacts (2480.486181ms)
+✔ growth guarantees an early diverter and avoids chains of extension straights (14369.108542ms)
+✔ prior-season courses keep their footprint, standings and next draw (18.595603ms)
+✔ steady rolling and idle produce no audio, speed changes give one short panned contact (870.696387ms)
+✔ gate events, light touches and a cluster of hits do not make a train of clicks (9.130403ms)
+✔ finish camera holds, carrier takes the next draw and lands at the exact release coordinates (12938.542523ms)
+✔ each suction cup gives one short, quiet pop with silent endpoints (1221.910069ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143078.87314

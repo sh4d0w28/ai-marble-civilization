@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import R from '@dimforge/rapier3d-compat'
 import {clock,order} from './board.js'
-import {assemble,starter} from './grid.js'
+import {assemble,legacyStarter} from './grid.js'
 import {initial,propose} from './growth.js'
 import {Progress,key} from './progress.js'
 import {journey,station} from './return.js'
@@ -57,7 +57,7 @@ test('growth guarantees an early diverter and avoids chains of extension straigh
 test('prior-season courses keep their footprint, standings and next draw',()=>{
  const storage={getItem(k){return this[k]},setItem(k,v){this[k]=v}}
  const p=new Progress(storage,17)
- p.state.kinds=starter.slice()
+ p.state.kinds=legacyStarter.slice()
  p.state.kinds[8]='straight'
  p.complete({done:true,places:Array.from({length:8},(_,id)=>({id,finish:15+id}))})
  const old=JSON.parse(storage[key])

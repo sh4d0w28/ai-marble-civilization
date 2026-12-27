@@ -6,9 +6,10 @@ export const finishOffset=.32
 export const catalogue={
   start:[1,1],straight:[1,1],left:[1,1],right:[1,1],narrow:[1,1],
   long:[1,2],run:[1,3],tunnel:[1,2],bridge:[1,3],wide:[2,2],
-  fork:[2,2],isle:[3,3],mill:[2,2],weave:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
+  fork:[2,2],isle:[3,3],splitter:[3,2],lanePair:[3,1],merger:[3,2],mill:[2,2],weave:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
 }
-export const starter=['start','fork','straight','left','straight','left','drop','right','mill','right','tunnel','straight','right','straight','finish']
+export const legacyStarter=['start','fork','straight','left','straight','left','drop','right','mill','right','tunnel','straight','right','straight','finish']
+export const starter=['start','splitter','lanePair','lanePair','merger','straight','left','drop','right','mill','right','tunnel','straight','right','straight','finish']
 export const directions=[[0,1],[1,0],[0,-1],[-1,0]]
 export const radius=.079
 const pi=Math.PI
@@ -22,6 +23,13 @@ function local(kind,t,w,d){
     // A banked circular return, entering and leaving on opposite lanes.
     const a=pi*t
     return [1.5-Math.cos(a),Math.sin(a)+1.35*Math.sin(a/2)*Math.cos(a/2),Math.sin(a),1.675*Math.cos(a),h,0]
+  }
+  // The two half-cell-centred outlets lead to real, separate 1x1 blocks.
+  // Equal forward distance and height at every cross-section.
+  if(['splitter','lanePair','merger'].includes(kind)){
+    const q=kind==='lanePair'?1:kind==='splitter'?t:1-t
+    const a=q*q*(3-2*q)
+    return [.5,t*d,0,1,h+a,Math.max(0,a-.39)]
   }
   const f=Math.sin(pi*t)**2
   if(kind==='isle'){
@@ -45,7 +53,7 @@ export function assemble(kinds,L=10){
     const rotation=dir,fall=kind==='drop'?.65:kind==='shaft'?1.2:kind==='bowl'?.45:kind==='bend'?.25:.1*d
     const end=Math.round((y-fall)*20)/20
     const origin=[Math.round(x-.5*fz+Math.min(0,fz*w)+Math.min(0,fx*d)),Math.floor(end-.1+1e-7),Math.round(z+.5*fx+Math.min(0,-fx*w)+Math.min(0,fz*d))]
-    if(kind==='isle'){origin[0]-=fz;origin[2]+=fx}
+    if(['isle','splitter','lanePair','merger'].includes(kind)){origin[0]-=fz;origin[2]+=fx}
     const size=[fx?d:w,Math.ceil(y+(kind==='tunnel'?.5:.275))-origin[1],fx?w:d]
     const [ox,oy,oz]=origin
     if(oy<0)throw Error('Below table')
@@ -80,8 +88,37 @@ export function assemble(kinds,L=10){
         buttons.push({p:row.point(.365*sign,.075),r:.078*L,h:.184*L})
       }
     }
-    blocks.push({L,id,kind,origin,size,rotation,input,output:[x,y,z,dir],rows,buttons})
+    const block={L,id,kind,origin,size,rotation,input,output:[x,y,z,dir],rows,buttons}
+    if(kind==='lanePair'){
+      // Each side is a distinct grid-aligned modular block, not a rail
+      // painted inside a single wide channel. Both share a gate index.
+      block.lanes=[-1,1].map(sign=>{
+        const offset=[sign*fz,0,-sign*fx]
+        const shift=p=>p.map((v,i)=>i<3?v+offset[i]:v)
+        const laneRows=rows.filter((_,i)=>i%12===0).map(row=>{
+          const lane={...row,x:row.x+offset[0],z:row.z+offset[2],width:.39,split:0}
+          lane.point=(side=0,h=0)=>[(lane.x+lane.dz*side)*L,(lane.y+h)*L,(lane.z-lane.dx*side)*L]
+          return lane
+        })
+        return {...block,kind:'straight',origin:[origin[0]+Math.abs(fz)+offset[0],origin[1],origin[2]+Math.abs(fx)+offset[2]],
+          size:[1,size[1],1],input:shift(input),output:shift(block.output),rows:laneRows,
+          buttons:id%2?[{p:laneRows[2].point(.365*sign,.075),r:.078*L,h:.184*L}]:[],
+          side:sign,lanes:undefined}
+      })
+      block.buttons=block.lanes.flatMap(l=>l.buttons)
+    }
+    blocks.push(block)
   }
+  // Reject dangling socket groups and unequal route lengths. A split,
+  // two or more independent cell pairs, then a merge are indivisible.
+  let pending=0
+  for(const kind of kinds){
+    if(kind==='splitter'){if(pending)throw Error('Nested split');pending=1}
+    else if(kind==='lanePair'){if(!pending)throw Error('Lane without splitter');pending++}
+    else if(kind==='merger'){if(pending<3)throw Error('Branch too short');pending=0}
+    else if(pending)throw Error('Unconnected branch')
+  }
+  if(pending)throw Error('Missing merger')
   return {blocks,kinds,L,cells}
 }
 // Both Rapier and the carved wooden portal use this exact soffit profile.
@@ -94,6 +131,7 @@ export function vault(){
 }
 export function panels(block){
   if(block.kind==='drop')return funnel(block)
+  if(block.lanes)return block.lanes.flatMap(panels)
   const faces=[]
   const add=(a,b,c,d,type)=>faces.push({points:[a,b,c,d],type})
   const rows=block.rows
