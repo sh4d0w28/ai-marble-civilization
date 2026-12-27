@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {physicsHash} from './sources.mjs'
 const name='marble-civilization'
 const release=process.argv[2]
-if(!release?.startsWith(milestone+'-')||!/^M[0-9]+(?:\.[0-9]+)?-\d{8}T\d{6}Z$/.test(release))throw Error('Use a UTC release ID such as '+milestone+'-20261225T053000Z')
+if((!release?.startsWith(milestone+'-')&&process.argv[3]!=='--evolving')||!/^M[0-9]+(?:\.[0-9]+)?-\d{8}T\d{6}Z$/.test(release))throw Error('Use a UTC release ID such as '+milestone+'-20261225T053000Z')
 const dir='deployment/'+release
 const manifest=[]
 const root='captures/tour/'

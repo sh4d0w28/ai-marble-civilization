@@ -1,0 +1,86 @@
+// Coordinates in cells. Y is up. Sockets lie on half-cell centers.
+// Input height is quantized to 1/20 cell. Surface samples are shared by
+// Rapier and the renderer, including the island inside the fork.
+export const catalogue={
+  start:[1,1],straight:[1,1],left:[1,1],right:[1,1],narrow:[1,1],
+  long:[1,2],run:[1,3],tunnel:[1,2],bridge:[1,3],wide:[2,2],
+  fork:[2,2],bend:[2,2],drop:[1,1],shaft:[1,1],bowl:[3,3],finish:[1,1],support:[1,1]
+}
+export const starter=['start','fork','straight','left','straight','left','drop','right','straight','right','tunnel','straight','right','straight','finish']
+export const directions=[[0,1],[1,0],[0,-1],[-1,0]]
+export const radius=.079
+const pi=Math.PI
+function local(kind,t,w,d){
+  const h=kind==='narrow'?.205:.39
+  if(kind==='left'||kind==='right'||kind==='bend'){
+    const sign=kind==='right'?-1:1,r=w-.5,a=pi*t/2
+    return [.5+sign*r*(1-Math.cos(a)),r*Math.sin(a),sign*Math.sin(a),Math.cos(a),h,0]
+  }
+  if(kind==='bowl'){
+    // A banked circular return, entering and leaving on opposite lanes.
+    const a=pi*t
+    return [1.5-Math.cos(a),Math.sin(a)+1.35*Math.sin(a/2)*Math.cos(a/2),Math.sin(a),1.675*Math.cos(a),h,0]
+  }
+  const f=w===2?Math.sin(pi*t)**2:0
+  const spread=.57*f
+  return [.5+spread*.5,t*d,0,1,h+spread*.5,kind==='fork'?.124*Math.max(0,Math.min(1,(.39-Math.abs(t-.5))*6)):0]
+}
+export function assemble(kinds,L=10){
+  if(!(Number.isFinite(L)&&L>0)||kinds[0]!=='start'||kinds.at(-1)!=='finish')throw Error('Missing endpoint')
+  const blocks=[],cells=new Set()
+  let x=.5,z=0,y=5.65,dir=0
+  for(const [id,kind] of kinds.entries()){
+    if(!Object.hasOwn(catalogue,kind)||kind==='support'||(id&&kind==='start')||(id<kinds.length-1&&kind==='finish'))throw Error('Unknown module')
+    const [w,d]=catalogue[kind], [fx,fz]=directions[dir]
+    const turn=kind==='right'?3:kind==='bowl'?2:['left','bend'].includes(kind)?1:0
+    const rotation=dir,fall=kind==='drop'?.65:kind==='shaft'?1.2:kind==='bowl'?.45:kind==='bend'?.25:.1*d
+    const end=Math.round((y-fall)*20)/20
+    const origin=[Math.round(x-.5*fz+Math.min(0,fz*w)+Math.min(0,fx*d)),Math.floor(end-.1+1e-7),Math.round(z+.5*fx+Math.min(0,-fx*w)+Math.min(0,fz*d))]
+    const size=[fx?d:w,Math.ceil(y+.275)-origin[1],fx?w:d]
+    const [ox,oy,oz]=origin
+    if(oy<0)throw Error('Below table')
+    for(let i=0;i<size[0];i++)for(let j=0;j<size[1];j++)for(let k=0;k<size[2];k++){
+      const key=[ox+i,oy+j,oz+k].join()
+      if(cells.has(key))throw Error('Overlap '+id+' '+key)
+      cells.add(key)
+    }
+    const input=[x,y,z,dir]
+    const n=turn?kind==='bowl'?48:20:w===2?32:fall>.4?16:4
+    const rows=Array.from({length:n+1},(_,i)=>{
+      const t=i/n,[u,v,a,b,width,split]=local(kind,t,w,d)
+      const norm=Math.hypot(a,b)
+      const drop=fall>.5?t*t*(3-2*t):t
+      const row={x:x+(u-.5)*fz+v*fx,z:z-(u-.5)*fx+v*fz,y:y-drop*fall,
+        dx:(a*fz+b*fx)/norm,dz:(-a*fx+b*fz)/norm,width,split}
+      row.point=(side=0,h=0)=>[(row.x+row.dz*side)*L,(row.y+h)*L,(row.z-row.dx*side)*L]
+      return row
+    })
+    const last=rows.at(-1)
+    x=Math.round(last.x*2)/2;z=Math.round(last.z*2)/2;y=end;dir=(dir+turn)%4
+    // A port can only leave on the outward face of its reserved cells.
+    const [nx,nz]=directions[dir]
+    if((nx?x!==ox+(nx>0?size[0]:0):z!==oz+(nz>0?size[2]:0))||
+      Math.abs(last.x-x)+Math.abs(last.z-z)>1e-7)throw Error('Port '+kind)
+    blocks.push({id,kind,origin,size,rotation,input,output:[x,y,z,dir],rows})
+  }
+  return {blocks,kinds,L,cells}
+}
+export function panels(block){
+  const faces=[]
+  const add=(a,b,c,d,type)=>faces.push({points:[a,b,c,d],type})
+  const rows=block.rows
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i]
+    add(a.point(-a.width),b.point(-b.width),b.point(b.width),a.point(a.width),'floor')
+    for(const sign of [-1,1]){
+      function wall(field,h,type){
+        const u=sign*a[field],v=sign*b[field]
+        if((sign===1)===(type==='rim'))add(a.point(u),b.point(v),b.point(v,h),a.point(u,h),type)
+        else add(b.point(v),a.point(u),a.point(u,h),b.point(v,h),type)
+      }
+      wall('width',.235,'rim')
+      if(a.split||b.split)wall('split',.21,'island')
+    }
+  }
+  return faces
+}

@@ -1,0 +1,24 @@
+✔ grid dimensions, endpoints and overlaps (1.347667ms)
+✔ single rigid marble crosses straight (47.618166ms)
+✔ single rigid marble crosses left (15.749958ms)
+✔ single rigid marble crosses right (13.048167ms)
+✔ single rigid marble crosses narrow (6.048125ms)
+✔ single rigid marble crosses long (5.88ms)
+✔ single rigid marble crosses run (7.255083ms)
+✔ single rigid marble crosses tunnel (5.935417ms)
+✔ single rigid marble crosses bridge (6.831167ms)
+✔ single rigid marble crosses wide (5.909583ms)
+✔ single rigid marble crosses fork (5.914833ms)
+✔ single rigid marble crosses bend (7.983042ms)
+✔ single rigid marble crosses drop (2.798834ms)
+✔ single rigid marble crosses shaft (2.9985ms)
+✔ single rigid marble crosses bowl (14.409166ms)
+✔ quality steps down after overload then returns only to selected ceiling (0.420792ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 637.874
