@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Woodworks · Recorder</title>
+<style>body{max-width:46rem;margin:5vh auto;padding:1rem;background:#241813;color:#fcdeb5;font:16px system-ui}pre{line-height:1.6;white-space:pre-wrap}a{color:#bce7c7}</style>
+<h1>Woodworks</h1><h2>Starting</h2><a href="/standby">Standby screen</a><pre></pre>
+<script>
+async function update(){
+ const title=document.querySelector('h2')
+ try{
+   const data=await (await fetch('/status')).json()
+   title.textContent=data.standby?'Standby':'Recording heat '+data.number+' · '+data.fps+' fps'
+   document.querySelector('pre').textContent=JSON.stringify(data,null,2)
+ }catch{title.textContent='Host offline'}
+}
+update();setInterval(update,1000)
+</script>

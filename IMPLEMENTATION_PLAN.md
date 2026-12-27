@@ -25,8 +25,8 @@
 | M5.3 · Construction | Validated additions and assembly animation | Five expansions and reload | Engineering passed · published |
 | M5.4 · Evolution | Seeded seasons, bounded growth and rebuild | 100 seasons | Engineering passed · published |
 | M5.5 · Mobile presentation | Adaptive portrait camera, sound and diagnostics | Frame times and endurance report | Desktop checks passed · published · P30 Pro pending |
-| M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |
-| M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Planned |
+| M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Local recovery drill passed · 24-hour test pending |
+| M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Checklist ready · pilot pending |
 
 Build M1–M3 in order. M3 is the first complete **single-course demo**. Course design and city development can then proceed independently. Start collecting performance and recovery data early. Run M6 against the exact build and machine intended for M7.
 
@@ -186,6 +186,8 @@ The wooden feeds use two filtered rolling channels, soft air layers and stereo t
 5. Adapt the camera and sound to the track. Check diagnostic and clean views. Record an overtake or alternative route and the growth transition. Verify a 60-minute P30 Pro run at 720 × 1280 and 30 fps, targeting under 1% dropped frames and recording memory, thermal state and battery use. Report device checks separately when only desktop hardware is available.
 
 ## M6 · Run unattended on the intended host
+
+See the [local recorder and recovery drill](operations/README.md) and [test evidence](operations/drills.json). The pilot worksheet covers M7.
 
 **Goal** — Keep the game, audio and recording alive for a full day without an operator.
 

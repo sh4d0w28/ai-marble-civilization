@@ -1,0 +1,363 @@
+[
+  {
+    "id": "M5.5-20261227T020942Z",
+    "elapsed": 151.127,
+    "restarts": 3,
+    "recoveries": [
+      3814,
+      8448,
+      4154
+    ],
+    "number": 4,
+    "events": [
+      {
+        "date": "2026-12-27T02:12:18.266Z",
+        "event": "heat",
+        "seed": 17,
+        "next": 2,
+        "result": {
+          "heat": 1,
+          "voided": false,
+          "rescues": 0,
+          "places": [
+            {
+              "id": 6,
+              "finish": 21.966666666666665,
+              "slot": 0,
+              "branch": -1
+            },
+            {
+              "id": 4,
+              "finish": 22.675,
+              "slot": 5,
+              "branch": -1
+            },
+            {
+              "id": 0,
+              "finish": 24.183333333333334,
+              "slot": 4,
+              "branch": -1
+            },
+            {
+              "id": 5,
+              "finish": 24.40833333333333,
+              "slot": 1,
+              "branch": -1
+            },
+            {
+              "id": 1,
+              "finish": 25.633333333333333,
+              "slot": 3,
+              "branch": 1
+            },
+            {
+              "id": 3,
+              "finish": 27.099999999999998,
+              "slot": 7,
+              "branch": 1
+            },
+            {
+              "id": 2,
+              "finish": 27.458333333333332,
+              "slot": 2,
+              "branch": 1
+            },
+            {
+              "id": 7,
+              "finish": 28.066666666666666,
+              "slot": 6,
+              "branch": 1
+            }
+          ]
+        }
+      },
+      {
+        "date": "2026-12-27T02:12:23.795Z",
+        "event": "inject",
+        "kind": "crash"
+      },
+      {
+        "date": "2026-12-27T02:12:24.007Z",
+        "event": "restart",
+        "reason": "page.evaluate: Target page, context or browser has been closed"
+      },
+      {
+        "date": "2026-12-27T02:12:27.609Z",
+        "event": "recovered",
+        "ms": 3814,
+        "number": 2
+      },
+      {
+        "date": "2026-12-27T02:12:55.776Z",
+        "event": "heat",
+        "seed": 17,
+        "next": 3,
+        "result": {
+          "heat": 2,
+          "voided": false,
+          "rescues": 0,
+          "places": [
+            {
+              "id": 0,
+              "finish": 24.058333333333334,
+              "slot": 1,
+              "branch": -1
+            },
+            {
+              "id": 6,
+              "finish": 25.008333333333333,
+              "slot": 5,
+              "branch": -1
+            },
+            {
+              "id": 4,
+              "finish": 25.6,
+              "slot": 0,
+              "branch": -1
+            },
+            {
+              "id": 3,
+              "finish": 26.974999999999998,
+              "slot": 2,
+              "branch": 1
+            },
+            {
+              "id": 7,
+              "finish": 27.3,
+              "slot": 3,
+              "branch": 1
+            },
+            {
+              "id": 2,
+              "finish": 28.708333333333332,
+              "slot": 7,
+              "branch": 1
+            },
+            {
+              "id": 1,
+              "finish": 29.40833333333333,
+              "slot": 6,
+              "branch": 1
+            },
+            {
+              "id": 5,
+              "finish": 30.633333333333333,
+              "slot": 4,
+              "branch": -1
+            }
+          ]
+        }
+      },
+      {
+        "date": "2026-12-27T02:13:01.704Z",
+        "event": "inject",
+        "kind": "freeze"
+      },
+      {
+        "date": "2026-12-27T02:13:05.718Z",
+        "event": "restart",
+        "reason": "Game, audio or recorder stopped"
+      },
+      {
+        "date": "2026-12-27T02:13:10.152Z",
+        "event": "recovered",
+        "ms": 8448,
+        "number": 3
+      },
+      {
+        "date": "2026-12-27T02:13:39.238Z",
+        "event": "inject",
+        "kind": "encoder"
+      },
+      {
+        "date": "2026-12-27T02:13:39.246Z",
+        "event": "restart",
+        "reason": "Game, audio or recorder stopped"
+      },
+      {
+        "date": "2026-12-27T02:13:43.392Z",
+        "event": "recovered",
+        "ms": 4154,
+        "number": 3
+      },
+      {
+        "date": "2026-12-27T02:14:13.617Z",
+        "event": "heat",
+        "seed": 17,
+        "next": 4,
+        "result": {
+          "heat": 3,
+          "voided": false,
+          "rescues": 0,
+          "places": [
+            {
+              "id": 6,
+              "finish": 25.8,
+              "slot": 1,
+              "branch": -1
+            },
+            {
+              "id": 4,
+              "finish": 26.25,
+              "slot": 4,
+              "branch": -1
+            },
+            {
+              "id": 2,
+              "finish": 27.708333333333332,
+              "slot": 3,
+              "branch": 1
+            },
+            {
+              "id": 5,
+              "finish": 28.316666666666666,
+              "slot": 0,
+              "branch": -1
+            },
+            {
+              "id": 0,
+              "finish": 28.616666666666667,
+              "slot": 5,
+              "branch": -1
+            },
+            {
+              "id": 1,
+              "finish": 29.591666666666665,
+              "slot": 2,
+              "branch": 1
+            },
+            {
+              "id": 3,
+              "finish": 31.575,
+              "slot": 6,
+              "branch": 1
+            },
+            {
+              "id": 7,
+              "finish": 32.68333333333333,
+              "slot": 7,
+              "branch": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "M5.5-20261227T020942Z",
+    "elapsed": 56.419,
+    "restarts": 3,
+    "recoveries": [
+      3810,
+      7028,
+      3891
+    ],
+    "number": 4,
+    "events": [
+      {
+        "date": "2026-12-27T02:14:42.151Z",
+        "event": "inject",
+        "kind": "crash"
+      },
+      {
+        "date": "2026-12-27T02:14:42.315Z",
+        "event": "restart",
+        "reason": "page.evaluate: Target page, context or browser has been closed"
+      },
+      {
+        "date": "2026-12-27T02:14:42.409Z",
+        "event": "media",
+        "file": "game-1798337670109.webm",
+        "width": 720,
+        "height": 1280,
+        "channels": 2,
+        "frames": 334,
+        "expected": 334,
+        "fps": 30.003,
+        "p95ms": 34,
+        "maxGapMs": 36,
+        "shortfallPercent": 0
+      },
+      {
+        "date": "2026-12-27T02:14:45.960Z",
+        "event": "recovered",
+        "ms": 3810,
+        "number": 4
+      },
+      {
+        "date": "2026-12-27T02:14:55.989Z",
+        "event": "inject",
+        "kind": "freeze"
+      },
+      {
+        "date": "2026-12-27T02:14:59.001Z",
+        "event": "restart",
+        "reason": "Game, audio or recorder stopped"
+      },
+      {
+        "date": "2026-12-27T02:14:59.130Z",
+        "event": "media",
+        "file": "game-1798337683953.webm",
+        "width": 720,
+        "height": 1280,
+        "channels": 2,
+        "frames": 361,
+        "expected": 361,
+        "fps": 30.005,
+        "p95ms": 34,
+        "maxGapMs": 37,
+        "shortfallPercent": 0
+      },
+      {
+        "date": "2026-12-27T02:15:03.017Z",
+        "event": "recovered",
+        "ms": 7028,
+        "number": 4
+      },
+      {
+        "date": "2026-12-27T02:15:10.037Z",
+        "event": "inject",
+        "kind": "encoder"
+      },
+      {
+        "date": "2026-12-27T02:15:10.048Z",
+        "event": "restart",
+        "reason": "Game, audio or recorder stopped"
+      },
+      {
+        "date": "2026-12-27T02:15:10.171Z",
+        "event": "media",
+        "file": "game-1798337701010.webm",
+        "width": 720,
+        "height": 1280,
+        "channels": 2,
+        "frames": 271,
+        "expected": 271,
+        "fps": 30.003,
+        "p95ms": 35,
+        "maxGapMs": 36,
+        "shortfallPercent": 0
+      },
+      {
+        "date": "2026-12-27T02:15:13.928Z",
+        "event": "recovered",
+        "ms": 3891,
+        "number": 4
+      },
+      {
+        "date": "2026-12-27T02:15:25.080Z",
+        "event": "media",
+        "file": "game-1798337711920.webm",
+        "width": 720,
+        "height": 1280,
+        "channels": 2,
+        "frames": 390,
+        "expected": 390,
+        "fps": 30.002,
+        "p95ms": 34,
+        "maxGapMs": 39,
+        "shortfallPercent": 0
+      }
+    ]
+  }
+]
