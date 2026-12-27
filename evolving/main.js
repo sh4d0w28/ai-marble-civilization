@@ -1,5 +1,6 @@
 import R from '@dimforge/rapier3d-compat'
 import {starter,assemble} from './grid.js'
+import {League,RACERS} from '../league.js'
 import {Race,dt} from './race.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
@@ -31,17 +32,26 @@ async function start(){
  const quality=new Quality(params,p=>view.setup(layout,p))
  menu.value=quality.choice
  menu.onchange=()=>quality.select(menu.value,true)
+ const league=new League(null)
+ const results=make('div','bottom:12%;left:6%;padding:3% 4%;border-left:3px solid #f4c585;border-radius:5px;background:#1d100be6;white-space:pre;font:500 3.65cqw "IBM Plex Mono",monospace')
+ let standings=null
  let race,number=1,attempt=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
  function begin(){
    race?.free()
-   race=new Race(layout,seed,number,1,attempt);reset=cursor=0
+   race=new Race(layout,seed,number,8,attempt);reset=cursor=0;standings=null
  }
  begin()
  function advance(time){
    while(ticks<Math.floor(time/dt)){
      ticks++
-     if(!race.done)race.tick()
-     else if(++reset>=360){number++;begin()}
+     if(!race.done){
+       race.tick()
+       if(race.done&&!race.voided)standings=league.record(race.places)
+     }else if(++reset>=480){
+       if(race.voided)attempt++
+       else{number++;attempt=0}
+       begin()
+     }
    }
    if(!manual){
      rolling(race.balls.reduce((sum,a)=>sum+a.speed,0)/4)
@@ -50,11 +60,20 @@ async function start(){
        if(e.kind!=='rescue')hit('wood',e.id,.15,false,.32)
      }
    }
-   label.textContent='WOODWORKS   /   '+layout.blocks.length+' BLOCKS'
+   label.textContent='WOODWORKS  /  '+(1+Math.floor((number-1)/12))+'    HEAT '+((number-1)%12+1)+'/12    '+layout.blocks.length+' BLOCKS'
+   results.hidden=clean||!race.done
+   if(!results.hidden){
+     if(!standings)results.textContent='RETRY  /  NO POINTS'
+     else{
+       const champ=standings.champion,winner=RACERS[champ??race.places[0].id]
+       results.style.borderColor=winner.color
+       results.textContent=(champ===null?'WINNER   ':'CHAMPION   ')+winner.name+'\n'+standings.standings.slice(0,3).map(s=>RACERS[s.id].name.padEnd(9)+s.points+' pts').join('\n')
+     }
+   }
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
    view.draw(race)
  }
- const status=()=>({time:ticks*dt,seed,number,attempt,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({time:ticks*dt,seed,number,attempt,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
  if(manual)window.evolving={advance,status}
  else{

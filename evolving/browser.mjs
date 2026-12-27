@@ -17,6 +17,7 @@ try{
  const draw=t=>p.evaluate(t=>{evolving.advance(t);return evolving.status()},t)
  const shot=key=>p.locator('canvas').screenshot({path:'captures/evo/'+v+'-'+key+'.jpg',quality:92})
  const before=await draw(3)
+ assert.equal(before.balls.length,8)
  for(const [name,width] of Object.entries({battery:540,high:900,ultra:1080,mobile:720})){
    await p.selectOption('select',name)
    assert.deepEqual((await draw(3)).balls,before.balls)
@@ -26,6 +27,7 @@ try{
  for(const t of [8,16,24,31,35,41,76,110,154,190]){
    const s=await draw(t)
    console.log(t,s.number,s.layout.length,s.rescues,s.places.length)
+   if(t===31)assert.equal(s.standings.standings.reduce((a,b)=>a+b.points,0),39)
    if([16,31,110,190].includes(t))await shot(t)
  }
  await p.goto(url+'?wood=evolving&debug=1')

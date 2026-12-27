@@ -31,3 +31,11 @@ test('quality steps down after overload then returns only to selected ceiling',(
  for(let i=0;i<3800;i++)q.sample(1000/30)
  assert.equal(q.name,'high')
 })
+test('all colors share the two leading slots equally over a season',async()=>{
+ const {grid}=await import('../m2/season.js')
+ for(let seed=1;seed<100;seed++){
+   const starts=Array(8).fill(0)
+   for(let i=1;i<=12;i++)for(const id of grid(seed,i).slice(0,2))starts[id]++
+   assert.deepEqual(starts,Array(8).fill(3))
+ }
+})
