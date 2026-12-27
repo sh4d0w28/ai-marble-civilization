@@ -22,7 +22,7 @@
 | M5 · Living city | Each championship leaves a visible mark | City time-lapse and save recovery test | Engineering passed · published |
 | M5.1 · Modular engine | Grid, ports, wooden pieces and four quality presets | Physical traversal and browser tests | Engineering passed · published |
 | M5.2 · Modular racing | Eight rigid marbles, passing, split and merge | 2,000 seeded heats | Engineering passed · published |
-| M5.3 · Construction | Validated additions and assembly animation | Five expansions and reload | Planned |
+| M5.3 · Construction | Validated additions and assembly animation | Five expansions and reload | Engineering passed · published |
 | M5.4 · Evolution | Seeded seasons, bounded growth and rebuild | 100 seasons | Planned |
 | M5.5 · Mobile presentation | Adaptive portrait camera, sound and diagnostics | Frame times and endurance report | Planned |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Planned |

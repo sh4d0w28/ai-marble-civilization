@@ -150,7 +150,21 @@ export class View{
  bake(){
    this.renderer.setRenderTarget(this.post.bg)
    this.renderer.render(this.scene,this.camera)
-   this.shade?.()
+   if(this.shade){
+     this.shade()
+     this.contactTarget=this.renderer.getRenderTarget()
+   }
+ }
+ assemble(count,t){
+   const frame=Math.min(24,Math.floor(t*24))
+   if(this.frame===frame)return
+   this.frame=frame
+   const pieces=this.groups.slice(-count)
+   pieces.forEach((g,i)=>{
+     const u=T.MathUtils.clamp(frame/16-i/Math.max(1,count-1)*.5,0,1)
+     g.position.y=17*(1-u*u*(3-2*u))
+   })
+   this.bake()
  }
  draw(race){
    const {renderer,post}=this
@@ -160,6 +174,8 @@ export class View{
  }
  clear(){
    if(!this.post)return
+   this.frame=null
+   this.contactTarget?.dispose();this.contactTarget=null
    this.sun.shadow.dispose()
    for(const o of [this.live,this.scene])dispose(o)
    this.post.bg.dispose();this.post.frame.dispose();this.map.dispose();this.patch.dispose()

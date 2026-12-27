@@ -1,0 +1,60 @@
+import {League} from '../league.js'
+import {starter,assemble} from './grid.js'
+import {propose} from './growth.js'
+
+export const key='marble:evolving:v1'
+function fresh(seed){
+ return {seed,kinds:starter.slice(),revision:0,attempt:0,capped:false,reason:null}
+}
+function restore(store){
+ for(const name of [key,key+'.backup']){
+   try{
+     const s=JSON.parse(store.getItem(name))
+     if(!s||s.seed!==(s.seed>>>0)||!Array.isArray(s.kinds)||s.kinds.length>28||
+       !Number.isInteger(s.revision)||s.revision<0||s.revision>11||
+       !Number.isInteger(s.attempt)||s.attempt<0||s.attempt>2||
+       !Number.isSafeInteger(s.number)||s.number<1||typeof s.capped!=='boolean')continue
+     const league=new League({getItem:()=>JSON.stringify(s.scores)})
+     if(league.heat!==s.number||s.revision>league.round-1)continue
+     assemble(s.kinds)
+     return s
+   }catch{}
+ }
+}
+export class Progress{
+ constructor(store,seed){
+   this.store=store
+   const s=this.state=restore(store)??{...fresh(seed),number:1}
+   this.league=new League({
+     getItem:()=>JSON.stringify(s.scores),
+     setItem:(_,raw)=>{s.scores=JSON.parse(raw)}
+   })
+ }
+ complete(race){
+   const s=this.state
+   if(!race.done||race.recorded)throw Error('Heat is unfinished or already recorded')
+   let result=null
+   if(race.voided){
+     if(++s.attempt>2)Object.assign(s,fresh(s.seed),{capped:true,reason:'Reverted after three voids'})
+   }else{
+     result=this.league.record(race.places)
+     s.number=this.league.heat;s.attempt=0
+     if(result.champion!==null)Object.assign(s,fresh((s.seed+0x9e3779b9)>>>0))
+     else if(!s.capped){
+       const p=propose(s.kinds,17,s.revision)
+       if(p.additions.length){s.kinds=p.kinds;s.revision++}
+       else{s.reason=p.reason;s.capped=true}
+     }
+   }
+   race.recorded=true
+   s.last={heat:s.number-(result?1:0),voided:!!race.voided,rescues:race.rescues,failure:race.failure,places:race.places}
+   if(this.store){
+     const json=JSON.stringify(s)
+     try{
+       this.store.setItem(key,json);this.store.setItem(key+'.backup',json)
+       this.saved=true
+     }catch{this.saved=false}
+   }
+   return result
+ }
+}

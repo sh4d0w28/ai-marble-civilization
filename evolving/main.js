@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
-import {starter,assemble} from './grid.js'
-import {League,RACERS} from '../league.js'
+import {assemble} from './grid.js'
+import {Progress} from './progress.js'
+import {RACERS} from '../league.js'
 import {Race,dt} from './race.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
@@ -27,17 +28,23 @@ canvas.onclick=toggle
 window.addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyM')toggle()})
 async function start(){
  await R.init()
- let seed=Number(params.get('seed')||17)>>>0,layout=assemble(starter)
+ let store=null
+ if(params.has('persist')||(!manual&&!params.has('seed')))try{store=localStorage}catch{}
+ const progress=new Progress(store,Number(params.get('seed')||17)>>>0)
+ const next=progress.state
+ let {seed,number,revision,attempt}=next,layout=assemble(next.kinds)
  const view=new View(canvas)
  const quality=new Quality(params,p=>view.setup(layout,p))
  menu.value=quality.choice
  menu.onchange=()=>quality.select(menu.value,true)
- const league=new League(null)
  const results=make('div','bottom:12%;left:6%;padding:3% 4%;border-left:3px solid #f4c585;border-radius:5px;background:#1d100be6;white-space:pre;font:500 3.65cqw "IBM Plex Mono",monospace')
  let standings=null
- let race,number=1,attempt=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
+ let race,building=0,ticks=0,reset=0,cursor=0,frames=0,elapsed=0,fps=0
  function begin(){
+   if(building)view.assemble(building,1)
+   building=0
    race?.free()
+   ;({number,seed,revision,attempt}=next)
    race=new Race(layout,seed,number,8,attempt);reset=cursor=0;standings=null
  }
  begin()
@@ -46,11 +53,19 @@ async function start(){
      ticks++
      if(!race.done){
        race.tick()
-       if(race.done&&!race.voided)standings=league.record(race.places)
-     }else if(++reset>=480){
-       if(race.voided)attempt++
-       else{number++;attempt=0}
-       begin()
+       if(race.done){
+         standings=progress.complete(race)
+         if(race.voided||next.reason||race.rescues)console.warn('Evolving Wood',next.reason,next.last)
+         window.dispatchEvent(new CustomEvent('wood-heat',{detail:next}))
+       }
+     }else{
+       reset++
+       if(reset===240&&layout.kinds!==next.kinds){
+         building=next.revision?next.kinds.length-layout.kinds.length+1:next.kinds.length
+         layout=assemble(next.kinds)
+         view.setup(layout,quality.profile)
+       }
+       if(reset>=480)begin()
      }
    }
    if(!manual){
@@ -71,9 +86,10 @@ async function start(){
      }
    }
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
+   if(building)view.assemble(building,(reset-240)/216)
    view.draw(race)
  }
- const status=()=>({time:ticks*dt,seed,number,attempt,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
  if(manual)window.evolving={advance,status}
  else{

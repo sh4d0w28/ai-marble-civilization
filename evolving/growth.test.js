@@ -1,0 +1,32 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Progress,key} from './progress.js'
+import {assemble,starter} from './grid.js'
+const store=()=>({setItem(k,v){this[k]=v},getItem(k){return this[k]}})
+const heat=()=>({done:true,places:Array.from({length:8},(_,id)=>({id,finish:10+id}))})
+test('grow five times, reload each heat, keep points and recover the backup',()=>{
+ const storage=store()
+ let p=new Progress(storage,17)
+ for(let i=1;i<=5;i++){
+   const before=p.state.kinds.length,race=heat()
+   p.complete(race)
+   assert.throws(()=>p.complete(race))
+   p=new Progress(storage,543)
+   const s=p.state
+   assert.equal(s.seed,17);assert.equal(s.number,i+1);assert.equal(s.revision,i)
+   assert.ok([1,2].includes(s.kinds.length-before))
+   assemble(s.kinds)
+   assert.equal(p.league.standings().reduce((a,b)=>a+b.points,0),39*i)
+ }
+ assert.deepEqual(Object.keys(storage).filter(k=>typeof storage[k]==='string'),[key,key+'.backup'])
+ storage[key]='?'
+ assert.equal(new Progress(storage,5).state.number,6)
+})
+test('voided heats award nothing and repeated failures return to the starter',()=>{
+ const p=new Progress(null,3)
+ p.complete(heat())
+ for(let i=0;i<3;i++)p.complete({...heat(),voided:true})
+ assert.deepEqual(p.state.kinds,starter)
+ assert.equal(p.state.number,2)
+ assert.equal(p.league.standings()[0].points,10)
+})
