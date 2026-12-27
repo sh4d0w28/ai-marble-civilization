@@ -1,7 +1,9 @@
 import {chromium} from 'playwright'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const id=readFileSync('captures/evo/5.5.id','utf8').trim()
+const version=process.argv[3]||'5.6'
+assert.match(version,/^5[.][56]$/)
+const id=readFileSync('captures/evo/'+version+'.id','utf8').trim()
 const site='http://127.0.0.1:5179/deployment/'+id+'/site/'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']})
 try{
@@ -54,7 +56,7 @@ try{
  }
  await p.evaluate(()=>{rec.stop();return finish})
  assert.equal(chunks[0].readUInt32BE(),0x1a45dfa3)
- writeFileSync('captures/evo/mobile.webm',Buffer.concat(chunks))
- writeFileSync('captures/evo/mobile.json',JSON.stringify({id,browser:browser.version(),platform:process.platform,samples},null,2))
+ writeFileSync('captures/evo/'+version+'-mobile.webm',Buffer.concat(chunks))
+ writeFileSync('captures/evo/'+version+'-mobile.json',JSON.stringify({id,browser:browser.version(),platform:process.platform,samples},null,2))
  assert.ok(samples.at(-1).revision>0)
 }finally{await browser.close()}

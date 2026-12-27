@@ -1,3 +1,4 @@
+import {foundation} from './foundation.js'
 import {starter,assemble} from './grid.js'
 import {dice} from '../m4/feeder.js'
 
@@ -36,4 +37,5 @@ export function validate(kinds){
     if(columns.has(key))throw Error('Support conflict')
     columns.add(key)
   }
+  foundation(blocks)
 }

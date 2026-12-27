@@ -1,0 +1,31 @@
+✔ all running modules have an in-grid supporting path, independent of cell size (2.8465ms)
+✔ 100 evolving seeds keep the starter wall fixed and bridge the open bays (625.446542ms)
+✔ the hollow portal follows the same roof as the physics mesh (0.652333ms)
+✔ grid dimensions, endpoints and overlaps (2.241042ms)
+✔ single rigid marble crosses straight (85.806833ms)
+✔ single rigid marble crosses left (19.123ms)
+✔ single rigid marble crosses right (11.825084ms)
+✔ single rigid marble crosses narrow (9.660541ms)
+✔ single rigid marble crosses long (10.64875ms)
+✔ single rigid marble crosses run (13.386292ms)
+✔ single rigid marble crosses tunnel (7.647166ms)
+✔ single rigid marble crosses bridge (9.296125ms)
+✔ single rigid marble crosses wide (9.450625ms)
+✔ single rigid marble crosses fork (8.11875ms)
+✔ single rigid marble crosses bend (11.489167ms)
+✔ single rigid marble crosses drop (4.332042ms)
+✔ single rigid marble crosses shaft (4.4135ms)
+✔ single rigid marble crosses bowl (20.005833ms)
+✔ quality steps down after overload then returns only to selected ceiling (0.551958ms)
+✔ all colors share the two leading slots equally over a season (15.090959ms)
+✔ grow five times, reload each heat, keep points and recover the backup (5.762417ms)
+✔ voided heats award nothing and repeated failures return to the starter (0.318167ms)
+✔ seeded construction holds at the cap and rebuilds once after heat twelve (252.816292ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 860.688459

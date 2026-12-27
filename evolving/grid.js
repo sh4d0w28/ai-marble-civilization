@@ -36,7 +36,7 @@ export function assemble(kinds,L=10){
     const rotation=dir,fall=kind==='drop'?.65:kind==='shaft'?1.2:kind==='bowl'?.45:kind==='bend'?.25:.1*d
     const end=Math.round((y-fall)*20)/20
     const origin=[Math.round(x-.5*fz+Math.min(0,fz*w)+Math.min(0,fx*d)),Math.floor(end-.1+1e-7),Math.round(z+.5*fx+Math.min(0,-fx*w)+Math.min(0,fz*d))]
-    const size=[fx?d:w,Math.ceil(y+.275)-origin[1],fx?w:d]
+    const size=[fx?d:w,Math.ceil(y+(kind==='tunnel'?.5:.275))-origin[1],fx?w:d]
     const [ox,oy,oz]=origin
     if(oy<0)throw Error('Below table')
     for(let i=0;i<size[0];i++)for(let j=0;j<size[1];j++)for(let k=0;k<size[2];k++){
@@ -65,6 +65,14 @@ export function assemble(kinds,L=10){
   }
   return {blocks,kinds,L,cells}
 }
+// Both Rapier and the carved wooden portal use this exact soffit profile.
+// The tunnel covers the central cell of a two-cell downhill channel.
+export function vault(){
+  return Array.from({length:25},(_,i)=>{
+    const a=pi*i/24
+    return [-.394*Math.cos(a),.32+.165*Math.sin(a)]
+  })
+}
 export function panels(block){
   const faces=[]
   const add=(a,b,c,d,type)=>faces.push({points:[a,b,c,d],type})
@@ -80,6 +88,13 @@ export function panels(block){
       }
       wall('width',.235,'rim')
       if(a.split||b.split)wall('split',.21,'island')
+    }
+  }
+  if(block.kind==='tunnel'){
+    const arch=vault()
+    const point=(row,i)=>row.point(arch[i][0],arch[i][1]+rows[2].y-row.y)
+    for(let i=1;i<arch.length;i++){
+      add(point(rows[1],i-1),point(rows[1],i),point(rows[3],i),point(rows[3],i-1),'ceiling')
     }
   }
   return faces

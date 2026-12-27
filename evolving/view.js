@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {Director} from './camera.js'
-import {box,put,disk,hoop,shadowMap} from '../m4/labyrinth-stage.js'
+import {bed} from './foundation.js'
+import {buildTimber,portal} from './timber.js'
+import {box,put,shadowMap} from '../m4/labyrinth-stage.js'
 import {quarterSawn,bakeContact} from '../m4/finish.js'
 import {studio,finishPass} from '../m1/studio.js'
 import {marbles} from '../m1/marbles.js'
@@ -29,31 +31,32 @@ function carve(group,block,L,m){
    const faces=surfaces.filter(f=>f.type===type).map(f=>f.points)
    if(faces.length)put(group,geometry(faces),type==='floor'?m.beech:m.honey)
  }
- const edges=[],skirts=[],inlays=[],cap=[]
+ const edges=[],skirts=[],inlays=[],cap=[],underside=[]
+ const base=(row,sign)=>row.point(sign*(row.width+.072),block.output[1]-row.y-bed)
  for(let i=1;i<rows.length;i++){
    const a=rows[i-1],b=rows[i]
+   underside.push([base(a,-1),base(b,-1),base(b,1),base(a,1)])
    for(const s of [-1,1]){
      const pt=(row,extra,height)=>row.point(s*(row.width+extra),height)
      const strip=(e,h,f,k)=>[pt(a,e,h),pt(b,e,h),pt(b,f,k),pt(a,f,k)]
      edges.push(strip(0,.235,.072,.235))
-     skirts.push(strip(.072,.235,.072,-.085))
+     skirts.push([pt(a,.072,.235),pt(b,.072,.235),base(b,s),base(a,s)])
      inlays.push(strip(.046,.236,.056,.236),strip(.073,-.013,.073,.01))
    }
    if(a.split||b.split)cap.push([a.point(-a.split,.21),b.point(-b.split,.21),b.point(b.split,.21),a.point(a.split,.21)])
  }
- for(const [faces,mat] of [[edges,m.maple],[skirts,m.honey],[inlays,m.dark],[cap,m.red]])if(faces.length)put(group,geometry(faces),mat)
+ for(const [faces,mat] of [[edges,m.maple],[underside,m.beech],[skirts,m.honey],[inlays,m.dark],[cap,m.red]])if(faces.length)put(group,geometry(faces),mat)
  for(const row of [rows[0],rows.at(-1)]){
    const p=row.point(0,-.045)
    const lip=box(group,m.dark,...p,(row.width+.072)*2*L,.09*L,.022*L)
    lip.rotation.y=Math.atan2(-row.dx,row.dz)
  }
- if(kind==='tunnel'){
-   for(const i of [1,2,3]){
-     const row=rows[i],p=row.point(0,.25)
-     const bar=box(group,i===2?m.dark:m.honey,...p,L*.935,L*.05,L*.46,.14)
-     bar.rotation.y=Math.atan2(-row.dx,row.dz)
-   }
+ // Close both ends of the solid wooden channel down to the bearing.
+ for(const row of [rows[0],rows.at(-1)]){
+   const face=[base(row,-1),base(row,1),row.point(row.width+.072,-.055),row.point(-row.width-.072,-.055)]
+   put(group,geometry([face]),m.beech)
  }
+ if(kind==='tunnel')portal(group,block,L,m)
  if(kind==='finish'||kind==='start'){
    const row=rows[kind==='finish'?3:0]
    for(let k=0;k<8;k++)for(let j=0;j<2;j++){
@@ -81,6 +84,7 @@ export class View{
  setup(layout,quality){
    this.clear()
    const {renderer:r,env}=this,{L,blocks}=layout
+   this.lift=L*1.35
    const {width,aa,grain}=quality,height=width*16/9
    r.setSize(width,height,false)
    r.shadowMap.enabled=grain>512
@@ -94,6 +98,7 @@ export class View{
    const sun=this.sun=new T.DirectionalLight(0xffedd7,2.16)
    const bounds=new T.Box3()
    for(const block of blocks)for(const row of block.rows)for(const s of [-1,1])bounds.expandByPoint(V(...row.point((row.width+.09)*s,.16)))
+   bounds.min.y=0
    const target=this.target=bounds.getCenter(V()),span=bounds.getSize(V()).length()
    const eye=this.eye=V(.22,1,.54).normalize()
    const camera=this.camera=new T.OrthographicCamera(-1,1,1,-1,.1,1000)
@@ -118,25 +123,16 @@ export class View{
    const plank=color=>new T.MeshStandardMaterial({map,color,side:T.DoubleSide,roughness:.58,bumpMap:map,bumpScale:.035})
    const m={maple:plank(0xffebc8),beech:plank(0xffd49a),honey:plank(0xe6ad75),red:plank(0xa54625),dark:plank(0x643224)}
    const boards=[0x51352b,0x583c30,0x48312b,0x54352b].map(plank)
-   const floor=bounds.min.y-L*1.55
-   for(let j=-18;j<=18;j++)box(scene,boards[(j+20)%4],target.x,floor-.51,target.z+j*L,36*L,1,L-.03)
+   // Anchor the boards and their seams in world space across every heat.
+   for(let j=-22;j<=22;j++)box(scene,boards[(j+24)%4],0,-.05*L,j*L,46*L,.1*L,L-.03)
+   const patch=this.patch=shadowMap()
+   m.stock=[0xffdfad,0xffe3b5,0xfbd8a3,0xfde0b2].map(plank)
+   buildTimber(scene,layout,m,patch)
    this.groups=[]
    for(const b of blocks){
      const g=new T.Group();scene.add(g);this.groups.push(g)
      carve(g,b,L,m)
-     const row=b.rows[b.rows.length>>1]
-     const [x,y,z]=row.point()
-     const levels=Math.max(1,Math.round((y-floor)/L)),h=(y-floor-L*.084)/levels
-     for(let i=0;i<levels;i++){
-       const cy=floor+h*(i+.5)
-       box(g,[m.maple,m.honey,m.beech][(i+b.id)%3],x,cy,z,.79*L,h-.045,.77*L,.16)
-       if(i%2===0){
-         const stud=disk(g,m.dark,.13*L,.025*L,x,cy,z+.386*L);stud.rotation.x=Math.PI/2
-         const rim=hoop(g,m.honey,.142*L,.019*L,x,cy,z+.4*L);rim.rotation.x=0
-       }
-     }
    }
-   const patch=this.patch=shadowMap()
    const contacts=RACERS.map(()=>{
      const o=put(live,new T.PlaneGeometry(L*.29,L*.29),new T.MeshBasicMaterial({map:patch,transparent:true,depthWrite:false}))
      o.rotation.x=-Math.PI/2
@@ -167,7 +163,7 @@ export class View{
    const pieces=this.groups.slice(-count)
    pieces.forEach((g,i)=>{
      const u=T.MathUtils.clamp(frame/16-i/Math.max(1,count-1)*.5,0,1)
-     g.position.y=17*(1-u*u*(3-2*u))
+     g.position.y=this.lift*(1-u*u*(3-2*u))
    })
    this.bake()
  }

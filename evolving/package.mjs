@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const release=process.argv[2]
-assert.match(release,/^M(?:5\.[1-5]|6|7)-\d{8}T\d{6}Z$/)
+assert.match(release,/^M(?:5\.[1-6]|6|7)-\d{8}T\d{6}Z$/)
 const dir='deployment/'+release
 const [{output}]=await build({configFile:false,build:{write:false,lib:{entry:'evolving/main.js',formats:['es']},minify:true,rollupOptions:{output:{codeSplitting:false}}}})
 const code=output.find(x=>x.type==='chunk').code
