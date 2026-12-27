@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {grid} from '../m2/season.js'
 import {box,disk,put} from '../m4/labyrinth-stage.js'
+import {finishCamera} from './finish-camera.js'
 import {newSeasonSeed} from './progress.js'
 import {radius,finishOffset} from './grid.js'
 
@@ -19,14 +20,15 @@ export function station(layout){
  const row=blocks.at(-1).rows.at(-1)
  const forward=vec(row.dx,0,row.dz)
  const stripe=vec(...row.point(0,.1*finishOffset)).addScaledVector(forward,-finishOffset*L)
- const dock=stripe.clone().addScaledVector(up,.72*L).addScaledVector(forward,-.01*L)
+ const shot=layout.finishShot??=finishCamera(layout)
+ const dock=stripe.clone().addScaledVector(up,shot.lift*L).addScaledVector(forward,-.01*L)
  const yaw=Math.atan2(row.dx,row.dz)
- return {stripe,forward,dock,yaw}
+ return {stripe,forward,dock,yaw,shot}
 }
 
 export function journey(race,seconds,waiting){
  const {L,blocks}=race.layout
- const {stripe,forward,dock,yaw}=station(race.layout)
+ const {stripe,forward,dock,yaw,shot}=station(race.layout)
  const raise=smooth(seconds,1.35,3.05),travel=smooth(seconds,2.95,5.4)
  const feed=smooth(seconds,7.25,8.55),withdraw=smooth(seconds,8.55,9)
  const position=dock.clone()
@@ -62,7 +64,10 @@ export function journey(race,seconds,waiting){
    const grip=smooth(elapsed,0,.08)*(1-smooth(seconds,8.55,8.89))
    return {id:a.id,p,seat,grip,spin:lift+feed}
  })
- return {position,angle,balls,phase,forward,focus,visible:near||race.done||!!seconds}
+ // On steep shots leave enough projected space under the front beam
+ // to see the rear row. Retract the extra extension during the ascent.
+ const extension=Math.max(0,.465/shot.slope-.455)*(1-raise)
+ return {position,angle,balls,phase,forward,focus,shot,extension,visible:near||race.done||!!seconds}
 }
 
 export function carriage(live,L,m){
@@ -91,13 +96,13 @@ export function carriage(live,L,m){
  })
  return state=>{
    rack.visible=state.visible
-   rack.position.copy(state.position).y+=headroom*L
+   rack.position.copy(state.position).y+=(headroom+state.extension)*L
    rack.rotation.y=state.angle
    for(const {id,p,seat,grip:engaged} of state.balls){
      const {grip,rod}=pickups[id]
      grip.visible=rod.visible=!!engaged
      if(!engaged)continue
-     const base=seat.clone().addScaledVector(up,beamClearance*L)
+     const base=seat.clone().addScaledVector(up,(beamClearance+state.extension)*L)
      const tip=p.clone().addScaledVector(up,(radius+.009)*L)
      grip.position.lerpVectors(base,tip,engaged)
      const delta=grip.position.clone().sub(base)

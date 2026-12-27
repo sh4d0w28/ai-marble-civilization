@@ -29,6 +29,7 @@
 | M5.7 · Splitters and timing | Guided branches, paddle wheel, live race board and contact sound | Physical branch usage, timing, sound and browser checks | Engineering passed · published |
 | M5.8 · Finish and return | Close finish shot, visible lift and intermittent sound | Check the timing stripe, all eight handoffs, quiet intervals and clean feed | Engineering passed · published |
 | M5.9 · Track variety | Round bumpers, banked shoulders, funnel and overhead pickup | Measure trajectories, passes and clearances, run 100 seasons | Engineering passed · published |
+| M5.10 · Finish and live updates | Suction audio, clear finish views and automatic viewer updates | Check eight pops, sightlines and two simulated deployments including recovery | Engineering passed · published |
 | M6 · Unattended operation | A continuous feed that recovers from failures | 24-hour local recording test and recovery log | Local recovery drill passed · 24-hour test pending |
 | M7 · YouTube pilot and launch | A verified vertical stream | Pilot report, launch checklist and rollback procedure | Checklist ready · pilot pending |
 
@@ -179,7 +180,7 @@ The original M4 release used two rolling channels, air layers and stereo taps. M
 
 **Measured results** — [Marble Harbor](m5/README.md) earned 46,800 construction points and 100 landmarks across 1,200 synthetic heats. A separate 12-heat race simulation produced identical logs with and without the city. Chrome recovered a corrupt primary save, preserved the seed and finished the next heat with 78 total build points. The 25-second study export has 750 frames at 1080 × 1920. Older league saves can only supply construction history for retained results.
 
-## M5.1–M5.9 · Evolving Wooden World
+## M5.1–M5.10 · Evolving Wooden World
 
 [Feature request](marble-civilization-feature-request.md) · [Standalone viewer](https://stat.edushm.com/marble-civilization/?wood=evolving)
 
@@ -196,6 +197,8 @@ The original M4 release used two rolling channels, air layers and stereo taps. M
 8. Follow every crossing at the timing stripe. Carry the marbles to their exact next slots, including after a championship. Verify that steady rolling creates no continuous sound and compare quiet intervals against the previous race recording.
 
 9. Reduce time at the outer rails and increase gate-to-gate passing without adding random forces. Check the funnel throat, both branches, the time budget and clearance below the carrier throughout pickup and release.
+
+10. Play a single short suction sound per pickup. Check the recorded finish for timing, level and repeated cues during the return. Check finish visibility across tall and crowded layouts. Switch releases only between heats and keep the old viewer active when a download fails.
 
 ## M6 · Run unattended on the intended host
 

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import R from '@dimforge/rapier3d-compat'
 import {Race,dt} from './race.js'
 import {assemble,panels,radius} from './grid.js'
-import {initial} from './growth.js'
-import {journey,beamClearance,releaseAt} from './return.js'
+import {initial,propose} from './growth.js'
+import {journey,station,beamClearance,releaseAt} from './return.js'
 await R.init()
 
 test('eight real trajectories rebound at buttons and descend through the throat',()=>{
@@ -66,4 +66,35 @@ test('the lift keeps all eight spheres below the lowest part of the wooden carri
    }
    for(let tick=0;tick<=releaseAt;tick++)check(journey(race,tick*dt,waiting))
  }finally{race.free();waiting.free()}
+})
+
+test('finish camera clears the rail edges, blocks and lift on 100 growing layouts',()=>{
+ const angles=new Set()
+ for(let seed=1;seed<=100;seed++){
+   let kinds=initial(seed)
+   for(let i=0;i<12;i++){
+     const layout=assemble(kinds)
+     const {stripe,forward,dock,shot}=station(layout)
+     const {L,blocks}=layout
+     angles.add(shot.slope.toFixed(3))
+     assert.ok(shot.slope>0&&shot.slope<=.92)
+     assert.ok((dock.y-stripe.y)*shot.slope/L-.134-radius*Math.hypot(1,shot.slope)>.07)
+     // Trace parallel rays through the near corners of the checkerboard.
+     for(const side of [-.38,.38]){
+       const p=stripe.clone().multiplyScalar(1/L).addScaledVector(forward,-.07)
+       p.x+=side*forward.z;p.z-=side*forward.x
+       for(const b of blocks.slice(0,-1)){
+         const top=b.input[1]+(b.kind==='tunnel'?.585:.24)
+         const q=p.clone().addScaledVector(forward,-shot.slope*(top-p.y))
+         const [x,,z]=b.origin,[w,,d]=b.size
+         assert.ok(Math.min(p.x,q.x)>x+w||Math.max(p.x,q.x)<x||
+           Math.min(p.z,q.z)>z+d||Math.max(p.z,q.z)<z)
+       }
+     }
+     const next=propose(kinds,seed,i)
+     if(!next.additions.length)break
+     kinds=next.kinds
+   }
+ }
+ assert.ok(angles.size>3)
 })

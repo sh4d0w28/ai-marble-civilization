@@ -7,7 +7,8 @@ import {raceSounds} from './sound.js'
 import {rebuildAt,releaseAt} from './return.js'
 import {View} from './view.js'
 import {Quality,profiles} from './quality.js'
-import {hit,rolling,toggle} from '../m4/audio.js'
+import {release,updates,handoff} from './updates.js'
+import {hit,rolling,toggle,audioSession,restoreAudio} from '../m4/audio.js'
 
 const params=new URLSearchParams(location.search),manual=params.has('manual'),clean=params.get('hud')==='0'
 const canvas=document.querySelector('canvas'),main=canvas.parentElement
@@ -38,12 +39,15 @@ controls()
 const sound=document.querySelector('#sound')
 sound.hidden=manual||clean
 canvas.onclick=toggle
-window.addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyM')toggle()})
+const keydown=e=>{if(!e.repeat&&e.code==='KeyM')toggle()}
+window.addEventListener('keydown',keydown)
 async function start(){
  await R.init()
  let store=null
  if(params.has('persist')||(!manual&&!params.has('seed')))try{store=localStorage}catch{}
- const progress=new Progress(store,Number(params.get('seed')||17)>>>0)
+ const progress=new Progress(store,Number(params.get('seed')||17)>>>0,handoff?.state)
+ if(handoff)params.set('quality',handoff.quality)
+ let updater,retired=false
  const next=progress.state
  let {seed,number,revision,attempt}=next,layout=assemble(next.kinds)
  const view=new View(canvas)
@@ -70,6 +74,7 @@ async function start(){
        race.tick()
        if(race.done){
          standings=progress.complete(race)
+         updater?.prepare(next,quality.choice)
          const course=layout.kinds===next.kinds?layout:assemble(next.kinds)
          waiting=new Race(course,next.seed,next.number,8,next.attempt)
          if(race.voided||next.reason||race.rescues)console.warn('Evolving Wood',next.reason,next.last)
@@ -82,7 +87,17 @@ async function start(){
          layout=waiting.layout
          view.setup(layout,quality.profile)
        }
-       if(reset>=releaseAt)begin()
+       if(reset>=releaseAt){
+         if(updater?.commit(audioSession(),quality.choice)){
+           retired=true
+           window.removeEventListener('keydown',keydown)
+           clearTimeout(hideControls)
+           race.free();waiting.free()
+           view.clear();view.renderer.dispose();view.renderer.forceContextLoss()
+           return
+         }
+         begin()
+       }
      }
    }
    if(building)view.assemble(building,(reset-rebuildAt)/204)
@@ -101,9 +116,9 @@ async function start(){
        }
      }
      for(const a of race.balls){
-       if(a.finish!==null&&!a.seated&&race.time+reset*dt-a.finish>=1.12){
-         a.seated=true
-         hit('wood',a.id,.18,false,.24,view.director.pan(view.positions[a.id]))
+       if(a.finish!==null&&!a.pickedUp&&view.poses[a.id].grip===1){
+         a.pickedUp=true
+         hit('suction',a.id,undefined,false,.55,view.director.pan(view.positions[a.id]))
        }
      }
    }
@@ -111,7 +126,7 @@ async function start(){
    if(!stats.hidden)stats.textContent=quality.name+' · '+fps+' fps · '+canvas.width+'×'+canvas.height+'\n'+layout.blocks.length+' blocks · '+race.rescues+' rescues'
    if(!stats.hidden)stats.textContent+='\np95 '+p95+' ms · '+missed+' missed · rev '+revision
  }
- const status=()=>({phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
+ const status=()=>({release,phase:view.phase,display:view.positions.map(p=>p.toArray()),targetFps:quality.profile.fps,p95,missed,framesTotal,resources:{...view.renderer.info.memory},time:ticks*dt,seed,number,attempt,revision,building,saved:progress.saved,standings,layout:layout.kinds,reset,quality:quality.name,fps,places:race.places,balls:race.balls.map(a=>[a.p.x,a.p.y,a.p.z]),rescues:race.rescues})
  advance(0)
  window.evolving=manual?{advance,status}:{status}
  if(!manual){
@@ -139,9 +154,17 @@ async function start(){
        quality.sample(ms)
        advance(time)
      }
+     if(!retired)requestAnimationFrame(frame)
+   }
+   const play=session=>{
+     restoreAudio(session)
+     if(release&&params.get('updates')!=='0')updater=updates()
      requestAnimationFrame(frame)
    }
-   requestAnimationFrame(frame)
+   if(handoff){
+     handoff.activate=play
+     handoff.ready=release
+   }else play()
  }
  document.body.dataset.ready='true'
 }

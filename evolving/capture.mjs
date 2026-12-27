@@ -1,8 +1,8 @@
 import {chromium} from 'playwright'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const version=process.argv[3]||'5.9'
-assert.match(version,/^5[.][56789]$/)
+const version=process.argv[3]||'5.10'
+assert.match(version,/^5[.](?:[5-9]|10)$/)
 const id=readFileSync('captures/evo/'+version+'.id','utf8').trim()
 const site='http://127.0.0.1:5179/deployment/'+id+'/site/'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']})

@@ -49,7 +49,28 @@ function resonance(kind,id){
   cache.set(key,wave)
   return wave
 }
+// Air escapes around the rubber lip, then the cup snaps tight. Sweep
+// the cavity resonance over a few milliseconds and damp it immediately.
+function suction(id){
+  const samples=new Float32Array(Math.round(.135*RATE))
+  let seed=971+id*1031,low=0,high=0,phase=0
+  const size=.93+.021*((id*5)%8)
+  for(let i=0;i<samples.length;i++){
+    const t=i/RATE
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    high+=.31*(seed/2147483648-1-high)
+    low+=.07*(high-low)
+    const air=(high-low)*.88*Math.sin(Math.PI*Math.min(1,t/.055))**2
+    const u=Math.max(0,t-.034)
+    phase+=2*Math.PI*size*(325+675*(1-Math.exp(-u*62))*Math.exp(-u*15)-140*Math.exp(-u*110))/RATE
+    const seal=(1-Math.exp(-u*1700))*Math.exp(-u*73)
+    const rubber=Math.sin(phase)+.23*Math.sin(phase*1.77)+.25*Math.sin(phase*.54)
+    samples[i]=.031*(air+seal*rubber)*Math.min(1,(samples.length-1-i)/240)
+  }
+  return samples
+}
 export function samplesFor(kind,id,dv,original=false){
+  if(kind==='suction')return suction(id)
   if(original)return impact(kind,id,.74)
   const force=dv==null ? .52 : Math.min(1,.15+.67*Math.sqrt(Math.max(0,dv)))
   if(kind==='glass'||kind==='wood'){

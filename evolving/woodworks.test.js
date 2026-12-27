@@ -6,6 +6,8 @@ import {assemble,starter} from './grid.js'
 import {initial,propose} from './growth.js'
 import {Progress,key} from './progress.js'
 import {journey,station} from './return.js'
+import {samplesFor} from '../m4/impact.js'
+import {RATE} from '../sound.js'
 import {raceSounds} from './sound.js'
 import {newSeasonSeed} from './progress.js'
 import {Race} from './race.js'
@@ -136,4 +138,18 @@ test('finish camera holds, carrier takes the next draw and lands at the exact re
      for(const a of loaded.balls)assert.ok(a.p.distanceTo(next.balls.find(b=>a.id===b.id).p)<1e-6)
    }finally{race.free();next.free()}
  }
+})
+
+test('each suction cup gives one short, quiet pop with silent endpoints',()=>{
+ const variants=new Set()
+ for(let id=0;id<8;id++){
+   const wave=samplesFor('suction',id)
+   assert.ok(wave.length<=RATE*.15)
+   assert.ok(wave[0]===0&&wave.at(-1)===0)
+   assert.deepEqual(wave,samplesFor('suction',id))
+   const peak=wave.reduce((m,x)=>Math.max(m,Math.abs(x)),0)
+   assert.ok(peak>.012&&peak<.065)
+   variants.add(peak)
+ }
+ assert.equal(variants.size,8)
 })

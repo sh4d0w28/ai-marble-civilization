@@ -29,9 +29,10 @@ function restore(store){
  }
 }
 export class Progress{
- constructor(store,seed){
+ constructor(store,seed,resume){
    this.store=store
-   const s=this.state=restore(store)??{...fresh(seed),number:1}
+   const s=this.state=restore(resume?{getItem:()=>resume}:store)??{...fresh(seed),number:1}
+   if(resume&&s.number!==JSON.parse(resume).number)throw Error('Incompatible stream save')
    this.league=new League({
      getItem:()=>JSON.stringify(s.scores),
      setItem:(_,raw)=>{s.scores=JSON.parse(raw)}

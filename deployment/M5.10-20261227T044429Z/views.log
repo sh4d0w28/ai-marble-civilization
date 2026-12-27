@@ -1,0 +1,7 @@
+{"seed":6,"n":4,"shot":{"slope":0.48387096774193494,"lift":0.868000000000001,"obstacle":15},"blocked":0,"rays":186,"last":"tunnel","places":8}
+{"seed":17,"n":1,"shot":{"slope":0.92,"lift":0.72,"obstacle":null},"blocked":0,"rays":186,"last":"straight","places":8}
+{"seed":17,"n":12,"shot":{"slope":0.5398457583547551,"lift":0.7780000000000009,"obstacle":23},"blocked":0,"rays":186,"last":"bowl","places":8}
+{"seed":49,"n":10,"shot":{"slope":0.7561235356762511,"lift":0.72,"obstacle":14},"blocked":0,"rays":186,"last":"right","places":8}
+{"seed":3,"n":8,"shot":{"slope":0.7266435986159167,"lift":0.72,"obstacle":19},"blocked":0,"rays":186,"last":"bend","places":8}
+{"seed":5,"n":7,"shot":{"slope":0.7954545454545442,"lift":0.72,"obstacle":19},"blocked":0,"rays":186,"last":"mill","places":8}
+{"seed":66,"n":11,"shot":{"slope":0.7954545454545452,"lift":0.72,"obstacle":23},"blocked":0,"rays":186,"last":"weave","places":8}

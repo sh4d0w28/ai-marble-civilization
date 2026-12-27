@@ -3,9 +3,22 @@ import {samplesFor} from './impact.js'
 import {RATE} from '../sound.js'
 let ctx,bus,roll,last=-1,cluster=0
 const button=document.querySelector('#sound')
+export const audioSession=()=>({ctx,bus})
+export function restoreAudio(session){
+  if(!session?.ctx)return
+  ;({ctx,bus}=session)
+  ctx.onstatechange=()=>{
+    const enabled=ctx.state==='running'
+    button.textContent=enabled?'Sound on · Mute':'Enable sound'
+    button.setAttribute('aria-pressed',String(enabled))
+  }
+  ctx.onstatechange()
+}
 export async function toggle(){
   if(!ctx){
-    ctx=new AudioContext()
+    // Keep the stream's audio graph in the persistent tab across deployments.
+    const Context=window.frameElement?.dataset.marbleViewer?parent.AudioContext:AudioContext
+    ctx=new Context()
     bus=ctx.createDynamicsCompressor()
     bus.threshold.value=-23
     bus.knee.value=6
@@ -15,11 +28,7 @@ export async function toggle(){
     const ceiling=ctx.createWaveShaper()
     ceiling.curve=Float32Array.from({length:4097},(_,i)=>.14*Math.tanh((i-2048)/287))
     bus.connect(ceiling).connect(ctx.destination)
-    ctx.onstatechange=()=>{
-      const enabled=ctx.state==='running'
-      button.textContent=enabled?'Sound on · Mute':'Enable sound'
-      button.setAttribute('aria-pressed',String(enabled))
-    }
+    restoreAudio({ctx,bus})
   }else if(ctx.state==='running'){
     await ctx.suspend()
     return

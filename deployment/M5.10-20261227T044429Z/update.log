@@ -1,0 +1,6 @@
+Request failed http://127.0.0.1:5179/deployment/M5.10-20261227T044429Z/site/index.html
+Failed to load resource: net::ERR_FAILED
+Request failed http://127.0.0.1:5179/deployment/M5.10-20261227T044429Z/site/?wood=evolving&quality=mobile&seed=17&hud=0&mcBuild=M5.10-20990101T000001Z
+Unreachable update kept current player [ 'M5.10-20261227T044429Z', 2, 'battery', 1, 'running' ]
+Update after retry [ 'M5.10-20990101T000001Z', 3, 'mobile', 1, 'running' ]
+Second update kept mute and the clean seeded feed [ 'M5.10-20990101T000002Z', 4, 'mobile', 1, 'suspended' ]

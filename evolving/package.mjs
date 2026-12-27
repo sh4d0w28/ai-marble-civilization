@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const release=process.argv[2]
-assert.match(release,/^M(?:5\.[1-9]|6|7)-\d{8}T\d{6}Z$/)
+assert.match(release,/^M(?:5\.(?:[1-9]|10)|6|7)-\d{8}T\d{6}Z$/)
 const dir='deployment/'+release
 const sha=b=>createHash('sha256').update(b).digest('hex')
 async function bundle(entry,name){
@@ -19,6 +19,7 @@ const wood=await bundle('m4/shot.js','wood')
 execFileSync('node',['m4/release.mjs',release,'--evolving'])
 let html=await readFile(dir+'/site/index.html','utf8')
 html=html.replace('name="version" content="5"','name="version" content="'+release.split('-')[0].slice(1)+'"')
+ .replace('</head>','<meta name="release" content="'+release+'"></head>')
  .replace(/<script type="module" crossorigin src="([^"]+)"><\/script>/,(_,src)=>`<script type="module">const mode=new URLSearchParams(location.search).get("wood");import(mode==="evolving"?"./${evolving.path}":mode===null?"${src}":"./${wood.path}")</script>`)
 assert.ok(html.includes(evolving.path)&&html.includes(wood.path))
 await writeFile(dir+'/site/index.html',html)

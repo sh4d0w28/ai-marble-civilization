@@ -1,0 +1,45 @@
+✔ all running modules have an in-grid supporting path, independent of cell size (3.407583ms)
+✔ 100 evolving seeds keep the starter wall fixed and bridge the open bays (566.758333ms)
+✔ the hollow portal follows the same roof as the physics mesh (0.481834ms)
+✔ grid dimensions, endpoints and overlaps (1.669125ms)
+✔ single rigid marble crosses straight (66.8925ms)
+✔ single rigid marble crosses left (13.44375ms)
+✔ single rigid marble crosses right (23.9625ms)
+✔ single rigid marble crosses narrow (19.34525ms)
+✔ single rigid marble crosses long (41.626375ms)
+✔ single rigid marble crosses run (20.347834ms)
+✔ single rigid marble crosses tunnel (6.546667ms)
+✔ single rigid marble crosses bridge (8.30775ms)
+✔ single rigid marble crosses wide (28.545666ms)
+✔ single rigid marble crosses fork (15.680209ms)
+✔ single rigid marble crosses isle (41.876375ms)
+✔ single rigid marble crosses mill (13.168584ms)
+✔ single rigid marble crosses weave (19.675166ms)
+✔ single rigid marble crosses bend (8.880875ms)
+✔ single rigid marble crosses drop (9.063542ms)
+✔ single rigid marble crosses shaft (2.809541ms)
+✔ single rigid marble crosses bowl (11.965417ms)
+✔ quality steps down after overload then returns only to selected ceiling (1.348167ms)
+✔ all colors share the two leading slots equally over a season (27.011667ms)
+✔ grow five times, reload each heat, keep points and recover the backup (11.068916ms)
+✔ voided heats award nothing and repeated failures return to the starter (0.49375ms)
+✔ seeded construction holds at the cap and rebuilds once after heat twelve (90.16675ms)
+✔ eight real trajectories rebound at buttons and descend through the throat (418.36575ms)
+✔ raised shoulders preserve flat sockets and leave the rail higher than the glass (0.416375ms)
+✔ the lift keeps all eight spheres below the lowest part of the wooden carrier (218.082125ms)
+✔ finish camera clears the rail edges, blocks and lift on 100 growing layouts (344.176416ms)
+✔ a slow physical mill and guided island pass eight marbles and log real contacts (469.404959ms)
+✔ growth guarantees an early diverter and avoids chains of extension straights (344.902083ms)
+✔ prior-season courses keep their footprint, standings and next draw (0.773917ms)
+✔ steady rolling and idle produce no audio, speed changes give one short panned contact (13.085792ms)
+✔ gate events, light touches and a cluster of hits do not make a train of clicks (0.15675ms)
+✔ finish camera holds, carrier takes the next draw and lands at the exact release coordinates (266.195416ms)
+✔ each suction cup gives one short, quiet pop with silent endpoints (9.979375ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1301.13275

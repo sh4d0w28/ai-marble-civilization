@@ -1,0 +1,50 @@
+[
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 30.15833333333333,
+    "delayMs": 92
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 30.65833333333333,
+    "delayMs": 83
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 31.525,
+    "delayMs": 100
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 31.891666666666666,
+    "delayMs": 83
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 32.025,
+    "delayMs": 92
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 32.99166666666667,
+    "delayMs": 108
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 33.425,
+    "delayMs": 83
+  },
+  {
+    "number": 1,
+    "phase": "finish",
+    "time": 34.925,
+    "delayMs": 108
+  }
+]

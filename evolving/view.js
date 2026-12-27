@@ -248,9 +248,11 @@ export class View{
      camera.copy(this.overview)
      if(close(phase)){
        const L=race.layout.L
-       const eye=phase==='finish'?V(-.32*forward.z,1,.32*forward.x).addScaledVector(forward,-.84):V(.28,1,.65)
+       const eye=phase==='finish'?V(0,1,0).addScaledVector(forward,-state.shot.slope):V(.28,1,.65)
        camera.position.copy(focus).addScaledVector(eye.normalize(),400)
        camera.lookAt(focus)
+       // Roll the portrait composition without moving the eye behind a rail.
+       if(phase==='finish')camera.rotateZ(.16)
        camera.left=-L*.94;camera.right=-camera.left
        camera.top=camera.right*16/9;camera.bottom=-camera.top
        camera.updateProjectionMatrix()
